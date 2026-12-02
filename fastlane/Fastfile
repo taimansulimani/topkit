@@ -1,5 +1,6 @@
 default_platform(:mac)
 require "shellwords"
+require_relative "app_previews"
 
 platform :mac do
   desc "Run local CI-equivalent test gates"
@@ -87,9 +88,10 @@ platform :mac do
     )
   end
 
-  desc "Upload App Preview videos to App Store Connect (max 3 per locale)"
-  lane :upload_app_previews do
-    upload_app_previews_to_asc
+  desc "Upload App Preview videos (fastlane/app-previews/<locale>/*.mp4, max 3) to the version being released"
+  desc "Options: version:1.1 (default: MARKETING_VERSION), dry_run:true (read-only, prints the plan)"
+  lane :upload_app_previews do |options|
+    upload_app_previews_to_asc(options)
   end
 
   desc "Upload listing copy + review notes only (no binary, no screenshots/previews)"
@@ -143,9 +145,9 @@ platform :mac do
   end
 
   desc "Upload metadata, screenshots, and app previews (no binary upload)"
-  lane :upload_store_listing do
+  lane :upload_store_listing do |options|
     upload_metadata
-    upload_app_previews
+    upload_app_previews(version: options[:version])
   end
 
   desc "Upload build + metadata and submit the latest build for review"
@@ -304,40 +306,79 @@ private_lane :commit_and_push_fire do
   sh("cd '#{repo_root}' && git push --force-with-lease origin #{branch.shellescape}")
 end
 
-private_lane :upload_app_previews_to_asc do
-  set_spaceship_api_token
-
+private_lane :upload_app_previews_to_asc do |options|
+  dry_run = %w[true 1 yes].include?(options[:dry_run].to_s.strip.downcase)
+  version_string = options[:version].to_s.strip
+  version_string = TopkitAppPreviews.marketing_version(File.join(repo_root, "Topkit.xcodeproj/project.pbxproj")) if version_string.empty?
   previews_root = File.join(repo_root, "fastlane/app-previews")
-  max_previews = 3
+  preview_type = TopkitAppPreviews::PREVIEW_TYPE
 
+  UI.header("App previews for #{version_string}#{dry_run ? ' (dry run: read-only, nothing changes)' : ''}")
+
+  videos_by_locale = TopkitAppPreviews.local_videos(previews_root)
+  UI.user_error!("No preview videos in #{previews_root}/<locale>/*.mp4") if videos_by_locale.empty?
+
+  set_spaceship_api_token
   app = Spaceship::ConnectAPI::App.find("com.topkit.app")
-  version = app.get_app_store_versions(filter: { platform: "MAC_OS" }).find { |v| v.version_string == "1.0" }
-  UI.user_error!("App Store version 1.0 not found") unless version
+  UI.user_error!("com.topkit.app not found in App Store Connect") unless app
 
-  %w[en-US en-GB].each do |locale|
-    loc = version.get_app_store_version_localizations(includes: "appPreviewSets").find { |l| l.locale == locale }
-    UI.user_error!("Missing localization #{locale}") unless loc
+  version = app.get_app_store_versions(
+    filter: { platform: "MAC_OS", versionString: version_string }
+  ).find { |v| v.version_string == version_string }
+  UI.user_error!("macOS version #{version_string} is not in App Store Connect yet. Create it there first, then run again.") unless version
 
-    desktop_set = Array(loc.app_preview_sets).find { |s| s.preview_type == "DESKTOP" }
-    unless desktop_set
-      desktop_set = loc.create_app_preview_set(attributes: { previewType: "DESKTOP" })
+  editable = TopkitAppPreviews::EDITABLE_STATES.include?(version.app_store_state)
+  not_editable = "Version #{version_string} is #{version.app_store_state}: previews can only change while it is editable (#{TopkitAppPreviews::EDITABLE_STATES.join(', ')})."
+
+  localizations = version.get_app_store_version_localizations(includes: "appPreviewSets")
+  api = TopkitAppPreviews::SpaceshipApi.new
+
+  # Plan every set before touching anything, so a bad locale stops the run up front.
+  plans = videos_by_locale.map do |locale, videos|
+    loc = localizations.find { |l| l.locale == locale }
+    UI.user_error!("Folder #{locale} has videos but version #{version_string} has no #{locale} localization") unless loc
+
+    set = Array(loc.app_preview_sets).find { |s| s.preview_type == preview_type }
+    live = set ? api.previews(set.id).map { |p| TopkitAppPreviews::LivePreview.new(id: p.id, name: p.file_name, checksum: p.source_file_checksum) } : []
+    steps = begin
+      TopkitAppPreviews.plan_set(live: live, videos: videos)
+    rescue StandardError => e
+      UI.user_error!("#{locale}: #{e.message}")
+    end
+    { locale: locale, loc: loc, set: set, steps: steps }
+  end
+
+  plans.each do |plan|
+    UI.message("#{plan[:locale]} #{preview_type}#{plan[:set] ? '' : ' (no preview set yet: would create it)'}:")
+    plan[:steps].each_with_index { |step, i| UI.message("  #{i + 1}. #{step.describe}") }
+  end
+  untouched = localizations.map(&:locale) - plans.map { |p| p[:locale] }
+  UI.message("No local folder, previews left as they are: #{untouched.join(', ')}") unless untouched.empty?
+
+  if dry_run
+    UI.important(not_editable + " A real run would stop here.") unless editable
+    UI.success("Dry run done. Nothing was uploaded or removed.")
+    next
+  end
+
+  UI.user_error!(not_editable) unless editable
+
+  plans.each do |plan|
+    unless TopkitAppPreviews.changes?(plan[:steps])
+      UI.message("#{plan[:locale]}: already up to date.")
+      next
     end
 
-    desktop_set = Spaceship::ConnectAPI::AppPreviewSet.get(app_preview_set_id: desktop_set.id, includes: "appPreviews")
-    Array(desktop_set.app_previews).each do |preview|
-      preview.delete!
-    end
-
-    paths = Dir[File.join(previews_root, locale, "*.mp4")].sort.take(max_previews)
-    UI.user_error!("No app preview videos found for #{locale}") if paths.empty?
-
-    paths.each do |path|
-      UI.message("Uploading #{locale} app preview: #{File.basename(path)}")
-      desktop_set.upload_preview(path: path, wait_for_processing: false)
+    set = plan[:set] || plan[:loc].create_app_preview_set(attributes: { previewType: preview_type })
+    UI.header("#{plan[:locale]} #{preview_type}")
+    begin
+      TopkitAppPreviews.run_set(api: api, set_id: set.id, steps: plan[:steps], log: ->(m) { UI.message(m) })
+    rescue StandardError => e
+      UI.user_error!("#{plan[:locale]}: #{e.message}")
     end
   end
 
-  UI.success("Uploaded app previews for en-US and en-GB (max #{max_previews} per locale).")
+  UI.success("App previews for #{version_string} match fastlane/app-previews (#{plans.map { |p| p[:locale] }.join(', ')}).")
 end
 
 private_lane :validate_app_store_metadata do
