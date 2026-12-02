@@ -34,5 +34,9 @@ xcodebuild \
   build-for-testing
 
 echo ""
+echo "3) media check (note only, never fails)"
+ruby "$REPO_ROOT/scripts/media-check.rb" || true
+
+echo ""
 echo "✅ All local test gates passed."
 

@@ -27,6 +27,23 @@ jobs:
       - name: Swift test
         run: swift test
 
+  # A note, never a gate: lists App Store / site / README media that this change may
+  # have made out of date (see media/manifest.yaml). Always passes.
+  media-check:
+    name: Media check (note only)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # compares against the commit each asset was made from
+
+      - name: List out-of-date media
+        run: |
+          scripts/media-check.rb --ref HEAD | tee media-check.txt
+          { echo '### Media check (note only)'; echo '```'; cat media-check.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
   xcode-test:
     name: Xcode (xcodebuild test)
     runs-on: macos-26
