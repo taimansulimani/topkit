@@ -1,0 +1,20 @@
+# Not changed by 1.1, so not re-filmed yet: `media/build.rb present-and-annotate --reference`
+# rebuilds the 1.0 edit from Tommy's Reframed project (~/Reframed), kept as
+# media/reference/present-and-annotate.edit.json, through the same pipeline. To re-film it,
+# add its shots here in the form of record-annotated.yaml, taking cuts and
+# zooms from that reference edit.
+
+id: present-and-annotate
+title: Present and annotate
+caption: Draw, text, stickers, redaction, badges, guides and measure on any app. Magnify, halo and colour picker.
+fps: 33
+cursor: { size: 88, click_size: 180, click_color: [0, 0, 0] }
+
+deliver:
+  site: tk_annotate.mp4
+  preview: 2_present-and-annotate.mp4
+  gif: 2.gif
+  screenshot: 2_present-and-annotate.png
+  poster: 96
+
+shots: []

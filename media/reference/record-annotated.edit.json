@@ -1,0 +1,411 @@
+{
+ "from": "~/Reframed/3.frm",
+ "fps": 31,
+ "size": [
+  5880,
+  3824
+ ],
+ "duration": 23.1367,
+ "cursor": {
+  "show": true,
+  "size": 88,
+  "show_clicks": true,
+  "click_size": 120,
+  "click_color": [
+   0,
+   0,
+   0
+  ]
+ },
+ "zoom": {
+  "follow_default": true,
+  "keyframes": [
+   {
+    "t": 0.3505,
+    "level": 1,
+    "cx": 1,
+    "cy": 0,
+    "follow": false
+   },
+   {
+    "t": 0.8505,
+    "level": 1.5,
+    "cx": 1,
+    "cy": 0,
+    "follow": false
+   },
+   {
+    "t": 3.7468,
+    "level": 1.5,
+    "cx": 1,
+    "cy": 0,
+    "follow": false
+   },
+   {
+    "t": 3.7478,
+    "level": 1,
+    "cx": 1,
+    "cy": 0,
+    "follow": false
+   },
+   {
+    "t": 3.7478,
+    "level": 1,
+    "cx": 0,
+    "cy": 0.2216,
+    "follow": false
+   },
+   {
+    "t": 3.7488,
+    "level": 2,
+    "cx": 0,
+    "cy": 0.2216,
+    "follow": false
+   },
+   {
+    "t": 5.3179,
+    "level": 2,
+    "cx": 0,
+    "cy": 0.2216,
+    "follow": false
+   },
+   {
+    "t": 5.3189,
+    "level": 1,
+    "cx": 0,
+    "cy": 0.2216,
+    "follow": false
+   },
+   {
+    "t": 5.3189,
+    "level": 1,
+    "cx": 0.1328,
+    "cy": 0.3985,
+    "follow": null
+   },
+   {
+    "t": 5.3199,
+    "level": 2.8000000000000003,
+    "cx": 0.1169,
+    "cy": 0,
+    "follow": false
+   },
+   {
+    "t": 7.5065,
+    "level": 2.8000000000000003,
+    "cx": 0.1169,
+    "cy": 0,
+    "follow": false
+   },
+   {
+    "t": 7.5075,
+    "level": 1,
+    "cx": 0.1169,
+    "cy": 0,
+    "follow": false
+   },
+   {
+    "t": 7.5075,
+    "level": 1,
+    "cx": 0.7129,
+    "cy": 0.5579,
+    "follow": true
+   },
+   {
+    "t": 7.5085,
+    "level": 3.7,
+    "cx": 0.7129,
+    "cy": 0.5579,
+    "follow": true
+   },
+   {
+    "t": 9.4218,
+    "level": 3.7,
+    "cx": 0.7129,
+    "cy": 0.5579,
+    "follow": true
+   },
+   {
+    "t": 9.4228,
+    "level": 1,
+    "cx": 0.7129,
+    "cy": 0.5579,
+    "follow": true
+   },
+   {
+    "t": 9.4228,
+    "level": 1,
+    "cx": 0.9857,
+    "cy": 0,
+    "follow": false
+   },
+   {
+    "t": 9.4238,
+    "level": 1.5,
+    "cx": 0.9857,
+    "cy": 0,
+    "follow": false
+   },
+   {
+    "t": 10.9209,
+    "level": 1.5,
+    "cx": 0.9857,
+    "cy": 0,
+    "follow": false
+   },
+   {
+    "t": 10.9219,
+    "level": 1,
+    "cx": 0.9857,
+    "cy": 0,
+    "follow": false
+   },
+   {
+    "t": 10.9219,
+    "level": 1,
+    "cx": 0.1471,
+    "cy": 0.0276,
+    "follow": false
+   },
+   {
+    "t": 10.9229,
+    "level": 3.5000000000000004,
+    "cx": 0.1471,
+    "cy": 0.0276,
+    "follow": false
+   },
+   {
+    "t": 12.5584,
+    "level": 3.5000000000000004,
+    "cx": 0.1471,
+    "cy": 0.0276,
+    "follow": false
+   },
+   {
+    "t": 12.5594,
+    "level": 1,
+    "cx": 0.1471,
+    "cy": 0.0276,
+    "follow": false
+   },
+   {
+    "t": 12.5594,
+    "level": 1,
+    "cx": 1,
+    "cy": 1,
+    "follow": false
+   },
+   {
+    "t": 12.5604,
+    "level": 2,
+    "cx": 1,
+    "cy": 1,
+    "follow": false
+   },
+   {
+    "t": 14.9794,
+    "level": 2,
+    "cx": 1,
+    "cy": 1,
+    "follow": false
+   },
+   {
+    "t": 14.9804,
+    "level": 1,
+    "cx": 1,
+    "cy": 1,
+    "follow": false
+   },
+   {
+    "t": 14.9804,
+    "level": 1,
+    "cx": 0.3002,
+    "cy": 0.7846,
+    "follow": false
+   },
+   {
+    "t": 14.9814,
+    "level": 3.7,
+    "cx": 0.5202,
+    "cy": 0,
+    "follow": false
+   },
+   {
+    "t": 16.1197,
+    "level": 3.7,
+    "cx": 0.5202,
+    "cy": 0,
+    "follow": false
+   },
+   {
+    "t": 16.1207,
+    "level": 1,
+    "cx": 0.5202,
+    "cy": 0,
+    "follow": false
+   },
+   {
+    "t": 16.1207,
+    "level": 1,
+    "cx": 0.6001,
+    "cy": 1,
+    "follow": false
+   },
+   {
+    "t": 16.1217,
+    "level": 2,
+    "cx": 0.6001,
+    "cy": 1,
+    "follow": false
+   },
+   {
+    "t": 17.6687,
+    "level": 2,
+    "cx": 0.6001,
+    "cy": 1,
+    "follow": false
+   },
+   {
+    "t": 17.6697,
+    "level": 1,
+    "cx": 0.6001,
+    "cy": 1,
+    "follow": false
+   },
+   {
+    "t": 19.8507,
+    "level": 1,
+    "cx": 0.7532,
+    "cy": 0.6587,
+    "follow": false
+   },
+   {
+    "t": 20.3507,
+    "level": 2,
+    "cx": 0.7532,
+    "cy": 0.6587,
+    "follow": false
+   },
+   {
+    "t": 21.3479,
+    "level": 2,
+    "cx": 0.7532,
+    "cy": 0.6587,
+    "follow": false
+   },
+   {
+    "t": 21.8479,
+    "level": 1,
+    "cx": 0.7532,
+    "cy": 0.6587,
+    "follow": false
+   }
+  ]
+ },
+ "clips": [
+  {
+   "name": "3-2",
+   "src": "~/Reframed/3.frm/video-3.mp4",
+   "pointer": "~/Reframed/3.frm/cursor-video-3.json",
+   "start": 0,
+   "end": 2.675,
+   "src_in": 152.5861
+  },
+  {
+   "name": "3-2",
+   "src": "~/Reframed/3.frm/video-3.mp4",
+   "pointer": "~/Reframed/3.frm/cursor-video-3.json",
+   "start": 2.675,
+   "end": 3.7478,
+   "src_in": 156.0817
+  },
+  {
+   "name": "3-1",
+   "src": "~/Reframed/3.frm/video-2.mp4",
+   "pointer": "~/Reframed/3.frm/cursor-video-2.json",
+   "start": 3.7478,
+   "end": 5.3189,
+   "src_in": 199.2278
+  },
+  {
+   "name": "3-3",
+   "src": "~/Reframed/3.frm/video-4.mp4",
+   "pointer": "~/Reframed/3.frm/cursor-video-4.json",
+   "start": 5.3189,
+   "end": 7.5043,
+   "src_in": 31.6131
+  },
+  {
+   "name": "3-6",
+   "src": "~/Reframed/3.frm/video-5.mp4",
+   "pointer": "~/Reframed/3.frm/cursor-video-5.json",
+   "start": 7.5043,
+   "end": 9.4228,
+   "src_in": 103.0828
+  },
+  {
+   "name": "3-6",
+   "src": "~/Reframed/3.frm/video-5.mp4",
+   "pointer": "~/Reframed/3.frm/cursor-video-5.json",
+   "start": 9.4228,
+   "end": 10.9028,
+   "src_in": 107.9946
+  },
+  {
+   "name": "3-7",
+   "src": "~/Reframed/3.frm/video-6.mp4",
+   "pointer": "~/Reframed/3.frm/cursor-video-6.json",
+   "start": 10.9028,
+   "end": 12.5594,
+   "src_in": 229.61
+  },
+  {
+   "name": "3-5",
+   "src": "~/Reframed/3.frm/video-7.mp4",
+   "pointer": "~/Reframed/3.frm/cursor-video-7.json",
+   "start": 12.5594,
+   "end": 14.9804,
+   "src_in": 41.768
+  },
+  {
+   "name": "3-8",
+   "src": "~/Reframed/3.frm/video-8.mp4",
+   "pointer": "~/Reframed/3.frm/cursor-video-8.json",
+   "start": 14.9804,
+   "end": 16.1109,
+   "src_in": 22.5089
+  },
+  {
+   "name": "3-8",
+   "src": "~/Reframed/3.frm/video-8.mp4",
+   "pointer": "~/Reframed/3.frm/cursor-video-8.json",
+   "start": 16.1109,
+   "end": 17.66,
+   "src_in": 46.3938
+  },
+  {
+   "name": "3-8",
+   "src": "~/Reframed/3.frm/video-8.mp4",
+   "pointer": "~/Reframed/3.frm/cursor-video-8.json",
+   "start": 17.66,
+   "end": 18.8033,
+   "src_in": 50.5245
+  },
+  {
+   "name": "3-8",
+   "src": "~/Reframed/3.frm/video-8.mp4",
+   "pointer": "~/Reframed/3.frm/cursor-video-8.json",
+   "start": 18.8033,
+   "end": 21.382,
+   "src_in": 72.615
+  },
+  {
+   "name": "3-8",
+   "src": "~/Reframed/3.frm/video-8.mp4",
+   "pointer": "~/Reframed/3.frm/cursor-video-8.json",
+   "start": 21.382,
+   "end": 23.137,
+   "src_in": 92.0061
+  }
+ ]
+}

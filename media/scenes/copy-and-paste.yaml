@@ -1,0 +1,20 @@
+# Not changed by 1.1, so not re-filmed yet: `media/build.rb copy-and-paste --reference`
+# rebuilds the 1.0 edit from Tommy's Reframed project (~/Reframed), kept as
+# media/reference/copy-and-paste.edit.json, through the same pipeline. To re-film it,
+# add its shots here in the form of record-annotated.yaml, taking cuts and
+# zooms from that reference edit.
+
+id: copy-and-paste
+title: Copy and paste
+caption: History for copied text and images. Search and pin, optional previews and auto-paste.
+fps: 32
+cursor: { size: 88, click_size: 180, click_color: [0, 0, 0] }
+
+deliver:
+  site: tk_copy_paste.mp4
+  preview: 1_copy-and-paste.mp4
+  gif: 1.gif
+  screenshot: 1_copy-and-paste.png
+  poster: 64
+
+shots: []

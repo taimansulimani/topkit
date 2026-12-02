@@ -1,0 +1,161 @@
+# App Store preview 3, site tk_record.mp4, README 3.gif, App Store screenshot 3.
+#
+# Shot list and zooms follow Tommy's 1.0 edit (~/Reframed/3.frm, kept as
+# media/reference/record-annotated.edit.json): eleven short shots butted together
+# with hard cuts, each zoomed onto the thing it shows. 1.1 adds:
+#   - the region toolbar's Scrolling button (shot region, shot scrolling)
+#   - GIF and Clicks on the record bar (shot record)
+#   - Delete in the recording player (shot player)
+#
+# Coordinates are screen points on the 1470x956 stage, top left origin. `at` and
+# `ease` are seconds from the start of the shot as it appears in the video.
+# Steps (see media/stage/README.md): move, click, drag, key, type, wait, hover.
+# Pointer moves ease in and out (smootherstep) over `dur`; the defaults follow
+# the pace measured from Tommy's pointer data (media/STYLE.md).
+
+id: record-annotated
+title: Record annotated screenshots and videos
+caption: Window or region. Copy to clipboard or save to a folder. Optional subtitles and mic audio.
+fps: 31
+cursor: { size: 88, click_size: 120, click_color: [0, 0, 0] }
+
+deliver:
+  site: tk_record.mp4
+  preview: 3_record-annotated.mp4
+  gif: 3.gif
+  screenshot: 3_record-annotated.png
+  poster: 108 # frame of the composed video the screenshot freezes on (1.0: 108)
+
+stage:
+  apps: [orbit, ledger, waveform, gather, nova]
+  clipboard: seed
+
+shots:
+  - name: region
+    # Orbit calendar, Screenshot from the menu bar, drag a region round the
+    # Design crit popover; the toolbar appears below it, Scrolling before Close.
+    setup: { front: orbit }
+    zoom: { level: 1.5, centre: [1, 0], at: 0.35, ease: 0.5 }
+    steps:
+      - key: ctrl+shift+s
+      - wait: 0.5
+      - move: [905, 20]
+      - drag: { from: [905, 20], to: [1300, 470], dur: 1.0 }
+      - wait: 1.2
+      - move: { to: toolbar.Scrolling, dur: 0.5 }
+      - wait: 0.6
+    use: [0.3, 3.75]
+
+  - name: pen
+    zoom: { level: 2.0, centre: [0, 0.222], at: 0, ease: 0 }
+    steps:
+      - click: toolbar.Pen
+      - drag: { from: [940, 112], to: [1060, 112], dur: 0.6 }
+      - wait: 0.6
+    use: [0, 1.57]
+
+  - name: ellipse
+    setup: { front: ledger, region: [880, 0, 470, 560] }
+    zoom: { level: 2.8, centre: [0.117, 0], at: 0, ease: 0 }
+    steps:
+      - click: toolbar.Ellipse
+      - drag: { from: [196, 448], to: [250, 488], dur: 0.6 }
+      - wait: 0.8
+    use: [0, 2.18]
+
+  - name: badge
+    setup: { front: waveform, region: [190, 190, 540, 540] }
+    zoom: { level: 3.7, centre: [0.713, 0.558], at: 0, ease: 0, follow: true }
+    steps:
+      - click: toolbar.Badge.menu
+      - wait: 0.3
+      - move: { to: menu."Green Check", dur: 0.4 }
+      - click: menu."Green Check"
+      - wait: 0.5
+    use: [0, 1.92]
+
+  - name: badge-place
+    zoom: { level: 1.5, centre: [0.986, 0], at: 0, ease: 0 }
+    steps:
+      - click: [122, 740]
+      - wait: 1.0
+    use: [0, 1.48]
+
+  - name: tooltips
+    zoom: { level: 3.5, centre: [0.147, 0.028], at: 0, ease: 0 }
+    steps:
+      - hover: { to: toolbar.Text, dur: 0.3, hold: 0.7 }
+      - hover: { to: toolbar.Redact, dur: 0.3, hold: 0.7 }
+    use: [0, 1.66]
+
+  - name: redact
+    setup: { front: gather, region: [1015, 600, 170, 165] }
+    zoom: { level: 2.0, centre: [1, 1], at: 0, ease: 0 }
+    steps:
+      - click: toolbar.Redact
+      - drag: { from: [1135, 660], to: [1160, 705], dur: 0.6 }
+      - wait: 0.8
+    use: [0, 2.42]
+
+  - name: scrolling
+    # New in 1.1: Scrolling. Pick a region on Gather, press Scrolling, scroll the
+    # page; the capture grows as it scrolls.
+    setup: { front: gather }
+    zoom: { level: 1.6, centre: [0.5, 1], at: 0.2, ease: 0.5 }
+    steps:
+      - key: ctrl+shift+s
+      - drag: { from: [320, 180], to: [1150, 700], dur: 0.9 }
+      - wait: 0.4
+      - click: toolbar.Scrolling
+      - scroll: { at: [735, 500], lines: -24, dur: 1.6 }
+      - wait: 0.8
+    use: [0, 3.0]
+
+  - name: measure
+    setup: { front: gather }
+    zoom: { level: 3.7, centre: [0.52, 0], at: 0, ease: 0 }
+    steps:
+      - drag: { from: [766, 96], to: [766, 118], dur: 0.6 }
+      - wait: 0.4
+    use: [0, 1.13]
+
+  - name: paste
+    # Nova: open the clipboard menu, pick the screenshot just taken; it lands in
+    # the agent's prompt.
+    setup: { front: nova }
+    zoom: { level: 2.0, centre: [0.6, 1], at: 0, ease: 0 }
+    steps:
+      - click: menubar.Topkit
+      - wait: 0.3
+      - move: { to: menu."3. Image", dur: 0.5 }
+      - click: menu."3. Image"
+      - wait: 0.5
+    use: [0, 1.55]
+
+  - name: pasted
+    steps:
+      - wait: 1.2
+    use: [0, 1.14]
+
+  - name: record
+    # Record Screen, pick a region on Waveform; the bar shows Subtitles, Audio,
+    # GIF and Clicks (1.1). Turn on Clicks, start.
+    setup: { front: waveform }
+    zoom: { level: 2.0, centre: [0.753, 0.659], at: 1.05, ease: 0.5, out: 2.55 }
+    steps:
+      - key: ctrl+shift+r
+      - drag: { from: [200, 140], to: [1380, 940], dur: 0.9 }
+      - wait: 0.3
+      - click: recordbar.Clicks
+      - wait: 0.3
+      - click: recordbar."Start Recording"
+      - wait: 0.6
+    use: [0, 2.58]
+
+  - name: player
+    # The recording opens in the player: Rename, Trim and Delete (1.1).
+    steps:
+      - key: ctrl+shift+r
+      - wait: 1.0
+      - hover: { to: player.Delete, dur: 0.4, hold: 0.6 }
+    use: [0, 1.76]
