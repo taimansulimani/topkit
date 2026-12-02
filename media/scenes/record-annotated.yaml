@@ -1,17 +1,18 @@
 # App Store preview 3, site tk_record.mp4, README 3.gif, App Store screenshot 3.
 #
-# Shot list and zooms follow Tommy's 1.0 edit (~/Reframed/3.frm, kept as
-# media/reference/record-annotated.edit.json): eleven short shots butted together
-# with hard cuts, each zoomed onto the thing it shows. 1.1 adds:
-#   - the region toolbar's Scrolling button (shot region, shot scrolling)
-#   - GIF and Clicks on the record bar (shot record)
+# Follows Tommy's 1.0 edit (~/Reframed/3.frm, kept as
+# media/reference/record-annotated.edit.json) shot for shot: the same apps,
+# regions, clicks and drags (read from his Reframed pointer data), the same
+# zooms and lengths, hard cuts between shots. 1.1 adds:
+#   - the region toolbar's Scrolling button (every region shot) and a shot of
+#     a scrolling screenshot on Gather
+#   - GIF and Clicks on the record bar (shot record, Clicks turned on)
 #   - Delete in the recording player (shot player)
 #
-# Coordinates are screen points on the 1470x956 stage, top left origin. `at` and
-# `ease` are seconds from the start of the shot as it appears in the video.
-# Steps (see media/stage/README.md): move, click, drag, key, type, wait, hover.
-# Pointer moves ease in and out (smootherstep) over `dur`; the defaults follow
-# the pace measured from Tommy's pointer data (media/STYLE.md).
+# Coordinates are screen points on the 1470 x 956 stage, top left origin.
+# Zoom `at` and `ease` are seconds from the start of the shot as it appears in
+# the video; `use` is the part of the shot kept, from its mark. Steps and setup:
+# media/stage/film.rb.
 
 id: record-annotated
 title: Record annotated screenshots and videos
@@ -28,134 +29,245 @@ deliver:
 
 stage:
   apps: [orbit, ledger, waveform, gather, nova]
-  clipboard: seed
 
 shots:
   - name: region
-    # Orbit calendar, Screenshot from the menu bar, drag a region round the
-    # Design crit popover; the toolbar appears below it, Scrolling before Close.
-    setup: { front: orbit }
+    # Orbit with Design crit open; Screenshot, drag a region round the panel,
+    # pick Freehand on the toolbar.
+    setup:
+      front: orbit
+      steps:
+        - click: [722, 400]
+        - wait: 0.8
+        - move: { to: [1000, 39], dur: 0.6 }
+        - key: ctrl+shift+s
+        - wait: 0.9
     zoom: { level: 1.5, centre: [1, 0], at: 0.35, ease: 0.5 }
     steps:
-      - key: ctrl+shift+s
-      - wait: 0.5
-      - move: [905, 20]
-      - drag: { from: [905, 20], to: [1300, 470], dur: 1.0 }
-      - wait: 1.2
-      - move: { to: toolbar.Scrolling, dur: 0.5 }
-      - wait: 0.6
-    use: [0.3, 3.75]
+      - drag: { from: [1000, 39], to: [1432, 464], dur: 1.1 }
+      - wait: 0.3
+      - move: { to: toolbar.Freehand, dur: 0.5 }
+      - click: toolbar.Freehand
+      - wait: 0.1
+    use: [0, 2.68]
 
   - name: pen
-    zoom: { level: 2.0, centre: [0, 0.222], at: 0, ease: 0 }
+    setup:
+      steps:
+        - move: { to: [1231, 73], dur: 0.6 }
+        - wait: 0.3
+    zoom: { level: 1.5, centre: [1, 0], at: 0, ease: 0 }
     steps:
-      - click: toolbar.Pen
-      - drag: { from: [940, 112], to: [1060, 112], dur: 0.6 }
-      - wait: 0.6
-    use: [0, 1.57]
+      - drag: { from: [1231, 73], to: [1057, 73], dur: 0.75 }
+    use: [0, 1.07]
 
   - name: ellipse
-    setup: { front: ledger, region: [880, 0, 470, 560] }
-    zoom: { level: 2.8, centre: [0.117, 0], at: 0, ease: 0 }
+    setup:
+      front: ledger
+      steps:
+        - click: [130, 325] # Ledger Black, the account selected in 1.0
+        - wait: 0.6
+      region: [2, 170, 468, 426]
+      steps2:
+        - click: toolbar.Circle
+        - move: { to: [272, 364], dur: 0.4 }
+        - wait: 0.3
+    zoom: { level: 2.0, centre: [0, 0.2216], at: 0, ease: 0 }
     steps:
-      - click: toolbar.Ellipse
-      - drag: { from: [196, 448], to: [250, 488], dur: 0.6 }
-      - wait: 0.8
-    use: [0, 2.18]
+      - drag: { from: [194, 381], to: [277, 447], dur: 0.84 }
+      - move: { to: [211, 228], dur: 0.35 }
+    use: [0, 1.57]
 
   - name: badge
-    setup: { front: waveform, region: [190, 190, 540, 540] }
-    zoom: { level: 3.7, centre: [0.713, 0.558], at: 0, ease: 0, follow: true }
+    # Sticker menu open (Sticker's second click opens it), pick Green Check, place it.
+    setup:
+      front: waveform
+      region: [168, 32, 417, 923]
+      steps:
+        - move: { to: toolbar.Sticker, dx: 14, dur: 0.5 }
+        - click: null
+        - wait: 0.8
+        - click: null
+        - wait: 0.4
+        - move: { to: [375, 113], dur: 0.3 }
+        - wait: 0.3
+    zoom: { level: 2.8, centre: [0.1169, 0], at: 0, ease: 0 }
     steps:
-      - click: toolbar.Badge.menu
+      - move: { to: toolbar.Sticker, dx: 40, dy: 49, dur: 0.35 } # Green Check in its menu
+      - click: null
       - wait: 0.3
-      - move: { to: menu."Green Check", dur: 0.4 }
-      - click: menu."Green Check"
-      - wait: 0.5
-    use: [0, 1.92]
-
-  - name: badge-place
-    zoom: { level: 1.5, centre: [0.986, 0], at: 0, ease: 0 }
-    steps:
-      - click: [122, 740]
-      - wait: 1.0
-    use: [0, 1.48]
+      - click: [255, 203]
+      - wait: 0.2
+    use: [0, 2.19]
 
   - name: tooltips
-    zoom: { level: 3.5, centre: [0.147, 0.028], at: 0, ease: 0 }
+    # Gather's bag open; Text's tooltip showing, then hover Redact and pick it.
+    setup:
+      front: gather
+      steps:
+        - click: [1268, 104]
+        - wait: 0.8
+      region: [946, 60, 382, 376]
+      steps2:
+        - move: { to: toolbar.Text, dur: 0.5 } # opens on Text's tooltip, as in 1.0
+        - wait: 1.2
+    zoom: { level: 3.7, centre: [0.7129, 0.5579], at: 0, ease: 0, follow: true }
     steps:
-      - hover: { to: toolbar.Text, dur: 0.3, hold: 0.7 }
-      - hover: { to: toolbar.Redact, dur: 0.3, hold: 0.7 }
-    use: [0, 1.66]
+      - wait: 0.6
+      - move: { to: toolbar.Redact, dur: 0.5 }
+      - wait: 0.65
+      - click: null
+    use: [0, 1.92]
 
   - name: redact
-    setup: { front: gather, region: [1015, 600, 170, 165] }
-    zoom: { level: 2.0, centre: [1, 1], at: 0, ease: 0 }
+    setup:
+      steps:
+        - move: { to: [1235, 186], dur: 0.5 }
+        - wait: 0.3
+    zoom: { level: 1.5, centre: [0.9857, 0], at: 0, ease: 0 }
     steps:
-      - click: toolbar.Redact
-      - drag: { from: [1135, 660], to: [1160, 705], dur: 0.6 }
-      - wait: 0.8
-    use: [0, 2.42]
-
-  - name: scrolling
-    # New in 1.1: Scrolling. Pick a region on Gather, press Scrolling, scroll the
-    # page; the capture grows as it scrolls.
-    setup: { front: gather }
-    zoom: { level: 1.6, centre: [0.5, 1], at: 0.2, ease: 0.5 }
-    steps:
-      - key: ctrl+shift+s
-      - drag: { from: [320, 180], to: [1150, 700], dur: 0.9 }
-      - wait: 0.4
-      - click: toolbar.Scrolling
-      - scroll: { at: [735, 500], lines: -24, dur: 1.6 }
-      - wait: 0.8
-    use: [0, 3.0]
+      - drag: { from: [1235, 186], to: [1282, 325], dur: 1.3 }
+    use: [0.05, 1.6]
 
   - name: measure
-    setup: { front: gather }
-    zoom: { level: 3.7, centre: [0.52, 0], at: 0, ease: 0 }
+    # Gather's header; horizontal guides.
+    setup:
+      front: gather
+      region: [132, 58, 548, 330]
+      steps:
+        - click: toolbar."Horizontal guide"
+        - drag: { from: [405, 135], to: [451, 112], dur: 1.0 }
+        - drag: { from: [448, 112], to: [481, 143], dur: 0.8 }
+        - move: { to: [483, 147], dur: 0.3 }
+    zoom: { level: 3.5, centre: [0.1471, 0.0276], at: 0, ease: 0 }
     steps:
-      - drag: { from: [766, 96], to: [766, 118], dur: 0.6 }
-      - wait: 0.4
-    use: [0, 1.13]
+      - drag: { from: [483, 147], to: [497, 118], dur: 1.3 }
+    use: [0, 1.66]
+
+  - name: scrolling
+    # New in 1.1: a scrolling screenshot of Gather's products. Region picked (cut,
+    # like the other shots), then Scrolling, scroll the page, Done: the stitched
+    # capture opens in the editor.
+    setup:
+      front: gather
+      region: [180, 190, 1120, 370]
+      steps:
+        - move: { to: [1000, 470], dur: 0.4 }
+        - wait: 0.2
+    steps:
+      - move: { to: toolbar.Scrolling, dur: 0.5 }
+      - click: null
+      - wait: 0.25
+      - scroll: { at: [740, 400], lines: -16, dur: 1.4 }
+      - wait: 0.15
+      - move: { to: Done, dur: 0.45 }
+      - click: null
+      - wait: 0.9
+    use: [0, 4.7]
 
   - name: paste
-    # Nova: open the clipboard menu, pick the screenshot just taken; it lands in
-    # the agent's prompt.
-    setup: { front: nova }
-    zoom: { level: 2.0, centre: [0.6, 1], at: 0, ease: 0 }
+    # Save the capture to the clipboard, then in Nova open the clipboard menu
+    # and pick it; it lands in the agent's prompt.
+    setup:
+      steps:
+        - key: return
+        - wait: 1.0
+      front: nova
+      steps2:
+        - click: [1123, 897]
+        - move: { to: [1170, 880], dur: 0.4 } # low enough that the menu fits the zoom
+        - key: ctrl+shift+v
+        - wait: 0.8
+    zoom: { level: 2.0, centre: [1, 1], at: 0, ease: 0 }
     steps:
-      - click: menubar.Topkit
-      - wait: 0.3
-      - move: { to: menu."3. Image", dur: 0.5 }
-      - click: menu."3. Image"
-      - wait: 0.5
-    use: [0, 1.55]
-
-  - name: pasted
-    steps:
-      - wait: 1.2
-    use: [0, 1.14]
+      - wait: 0.6
+      - click: [1225, 572] # "1. Image", the scrolling capture just saved
+      - wait: 1.0
+    use: [0, 2.42]
 
   - name: record
-    # Record Screen, pick a region on Waveform; the bar shows Subtitles, Audio,
-    # GIF and Clicks (1.1). Turn on Clicks, start.
-    setup: { front: waveform }
-    zoom: { level: 2.0, centre: [0.753, 0.659], at: 1.05, ease: 0.5, out: 2.55 }
+    # Waveform; Record, drag the region, turn on Clicks (new in 1.1, next to GIF),
+    # Start Recording, then a click in the app so the click ring shows.
+    setup:
+      front: waveform
+      window: [187, 113, 1088, 749]
+      steps:
+        - key: cmd+alt+h # hide the other apps: 1.0 has black desktop round the window
+        - wait: 0.5
+        - click: [640, 538] # play Chrome Hearts, as in 1.0
+        - wait: 0.5
+        - key: ctrl+shift+r
+        - wait: 0.6
+        - drag: { from: [102, 84], to: [1412, 904], dur: 0.6 }
+        - wait: 0.6
+        - move: { to: [760, 120], dur: 0.4 }
+        - wait: 0.3
+    # The 1.1 bar (with GIF and Clicks) is wider than 1.0's: 2.9 fits all of it.
+    zoom: { level: 2.9, centre: [0.523, 0], at: 0, ease: 0 }
     steps:
-      - key: ctrl+shift+r
-      - drag: { from: [200, 140], to: [1380, 940], dur: 0.9 }
+      - move: { to: recordbar.Clicks, dur: 0.45 }
+      - click: null
+      - wait: 0.35
+      - move: { to: recordbar."Start Recording", dur: 0.4 }
+      - click: null
+      - wait: 0.5
+      - click: [1002, 259]
+      - wait: 0.2
+    use: [0, 2.35]
+
+  - name: draw
+    # Still recording: Arrow, draw one down the track list.
+    setup:
+      steps:
+        - brush_colour: [0.11, 0.95, 0.95] # 1.0's cyan arrow
+        - key: ctrl+shift+a
+        - wait: 0.3
+        - move: { to: [1025, 665], dur: 0.6 }
+        - wait: 0.3
+    zoom: { level: 2.0, centre: [0.6, 1], at: 0, ease: 0 }
+    steps:
+      - drag: { from: [1025, 665], to: [1026, 786], dur: 0.9 }
+      - wait: 0.2
+    use: [0, 1.55]
+
+  - name: recording
+    # End Annotate (the arrow stays in the recording), keep recording a moment.
+    setup:
+      steps:
+        - key: escape
+        - wait: 0.4
+    steps:
+      - move: { to: [1180, 560], dur: 0.7 }
       - wait: 0.3
-      - click: recordbar.Clicks
-      - wait: 0.3
-      - click: recordbar."Start Recording"
-      - wait: 0.6
+    use: [0, 0.95]
+
+  - name: trim
+    # End Annotate (Esc; it clears the arrow), stop (Esc again while recording):
+    # the player opens. Trim, drag the end handle in.
+    setup:
+      steps:
+        - key: escape
+        - wait: 0.6
+        - key: escape
+        - wait: 2.0
+        - click: player.Trim
+        - wait: 0.8
+    zoom: { level: 2.0, centre: [0.7532, 0.6587], at: 1.05, ease: 0.5, out: 2.55 }
+    steps:
+      - wait: 0.9
+      - drag: { from: [1088, 669], to: [1068, 669], dur: 1.5 } # the end handle
+      - wait: 0.2
     use: [0, 2.58]
 
   - name: player
-    # The recording opens in the player: Rename, Trim and Delete (1.1).
+    # Trimmed; it plays. Delete is new in the player in 1.1.
+    setup:
+      steps:
+        - key: return
+        - wait: 0.6
     steps:
-      - key: ctrl+shift+r
-      - wait: 1.0
-      - hover: { to: player.Delete, dur: 0.4, hold: 0.6 }
-    use: [0, 1.76]
+      - key: space
+      - wait: 0.5
+      - move: { to: player.Delete, dur: 0.6 }
+      - wait: 0.8
+    use: [0, 1.95]

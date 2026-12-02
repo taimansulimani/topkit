@@ -2,38 +2,79 @@
 
 New footage is filmed inside a macOS virtual machine on this Mac, never on
 Tommy's screen: no window opens on the host, and the VM has its own clipboard,
-Topkit Dev and permissions.
+Topkit Dev and permissions. Zooms, follow-the-pointer, the drawn pointer and
+click rings are added afterwards by `media/build.rb` from the scene file and the
+recorded pointer path; Reframed is only the 1.0 reference the results are
+checked against (`--reference`).
 
-## Status
+## Files
 
-Not built yet. The VM tool (Tart, `cirruslabs/tart` 2.42.0, notarised by Cirrus
-Labs) is downloaded but Claude Code's permission check refused to run it. Until
-it is allowed, `media/build.rb ID --capture` cannot film; everything after
-filming (edit, compose, frame, deliver, compare) runs and is checked against the
-1.0 files with `--reference`.
+- `stage.rb`: runs the VM (`topkit-stage`, a Tart clone of
+  `ghcr.io/cirruslabs/macos-tahoe-base`, macOS 26) headless with
+  `tart run --no-graphics --no-audio`, sends commands over the Tart guest agent
+  (`tart exec`) and files through a shared folder (`media/.build/share`).
+- `guest-setup.sh`: one-off setup inside the VM (see Stage state).
+- `take.swift`: the in-VM tool. `take record` records the screen with
+  ScreenCaptureKit (pointer hidden), logs the pointer at about 120 Hz and plays
+  the scene's steps on the same clock as posted mouse and key events (paths
+  traced from Tommy's footage with `trace`, modifiers held with `hold`);
+  `take play` plays steps without recording; `take ax` lists the controls `take`
+  can aim at by name (a name ending in `*` matches by its start); `take allow`
+  answers macOS's capture prompt and closes notification banners.
+- `capture-approvals.py`: marks Topkit Dev as approved for screen capture
+  (run by `guest-setup.sh` and before every take).
+- `display.swift`: sets the VM's display to 1470 x 956 points at 2x.
+- `film.rb`: turns a scene (`media/scenes/<id>.yaml`) into one take, or for a
+  stills scene (`stills:`, screenshot 4) into window captures.
 
-## Plan
+The capture is variable frame rate (ScreenCaptureKit sends no frame while the
+screen is still), so `media/tools/compose.swift` seeks it by timestamp and
+resamples to the scene's fps rather than counting frames. `take` repeats the
+last frame when it stops, so a take that ends on a still (the hero's hold) runs
+to its end. Clicks and drags add a short press and settle of their own
+(`film.rb`); a drag's `lead: 0` skips the move to `from` when the pointer is
+already there, and `at: 7.25` waits until 7.25 s after the shot's mark, so a
+scene timed to 1.0 (the hero) lands each event on time whatever the steps cost.
 
-- **Image:** `ghcr.io/cirruslabs/macos-tahoe-base:latest` (macOS 26 Tahoe, the
-  menu bar in the 1.0 footage), 27.1 GB download, 50 GB sparse disk. Admin user
-  with SSH and passwordless sudo.
-- **Run headless:** `tart run topkit-stage --no-graphics --vnc-experimental`.
-  The display is set to 2940 x 1912 pixels at 2x (`tart set --display`), so the
-  desktop is 1470 x 956 points like Tommy's.
-- **Input:** pointer and keys go in through the VM's virtual hardware over the
-  VNC port Tart opens on localhost, so the guest sees real HID events and needs no
-  Accessibility grant for them. The driver eases every move (smootherstep, small
-  arc) and logs pointer samples at 120 Hz and clicks in Reframed's metadata format
-  (`<shot>.pointer.json`).
-- **Capture:** a ScreenCaptureKit recorder inside the guest, pointer hidden, 60
-  fps, started over SSH, writing `<shot>.mp4`; its Screen Recording grant is
-  approved once in System Settings inside the VM through the VNC input. The
-  compositor draws the pointer afterwards, as Reframed did.
-- **Stage state:** black wallpaper; clock pinned to 16 Aug 09:31 (`systemsetup
-  -setusingnetworktime off`, `date`); Topkit Dev (Debug build, `com.topkit.app.dev`)
-  copied to `/Applications/Topkit Dev.app` with Screen Recording and auto-paste
-  allowed; clipboard seeded with `scripts/seed-clipboard.sh` and
-  `scripts/seed-assets`; demo apps served from `127.0.0.1:8935` and opened as
-  Safari web apps at the 1.0 sizes and positions.
-- **Snapshot:** once staged, the VM is cloned (`tart clone topkit-stage
-  topkit-stage-clean`) so every shot starts from the same state.
+## Use
+
+```bash
+media/stage/stage.rb prepare      # once: build Topkit Dev, set up the VM, reboot, make the web apps
+media/build.rb record-annotated --capture         # one asset; no id: every scene
+media/build.rb --install                          # copy the built files into place
+media/stage/film.rb media/scenes/record-annotated.yaml --try SHOT... [--ready]   # work out a shot
+```
+
+## Stage state
+
+- Black wallpaper, dark mode, en-GB, 24-hour clock with date, Dock hidden, no
+  desktop icons (recordings save to the Desktop), no keyboard focus rings,
+  scroll bars only while scrolling (as on a trackpad Mac, and in 1.0). A
+  scene's `stage:` can set its own `wallpaper` (the hero uses tk_draw's last
+  frame), hide the menu bar (`menu_bar: false`) and write Topkit Dev settings
+  before it launches (`defaults:`).
+- Clock 16 Aug 2026 09:31, set by `ready` before every take (network time off).
+- Topkit Dev (Debug build, `com.topkit.app.dev`) in `/Applications`, allowed
+  Screen Recording, Accessibility, auto-paste, Microphone and Speech; recordings
+  save to the Desktop (granted once by `prepare`).
+- Topkit Dev settings for filming: the clipboard menu is not hidden from screen
+  capture (it is by default), picking a clipboard item pastes it, Subtitles off
+  (the VM has no microphone). Every take starts with Clicks off, the default
+  red pen and white halo, Launch on Login off, and an empty clipboard history.
+- Clipboard seeded with `scripts/seed-clipboard.sh` and `scripts/seed-assets`
+  before every take, so every take shows the same items.
+- Demo apps from `~/Projects/demo-apps`, served on `127.0.0.1:8935` and made
+  into Safari web apps inside the VM (File > Add to Dock), placed by the scene.
+
+## Known VM quirks
+
+- macOS asks again, now and then, whether Topkit Dev may "bypass the system
+  private window picker", and the prompt stays up until answered. `ready`
+  re-approves it and presses Allow on any that are up; if one appears during a
+  take, `take` presses Allow and `film.rb` stops with the shot it landed in:
+  film again. (replayd writes its approvals back when it quits, so it is killed
+  hard before they are rewritten.)
+- macOS 26 reads the menu bar's auto-hide only when an app launches: `ready`
+  restarts Finder when a scene changes it.
+- Tart's VNC server crashed on reconnect, so the VM runs without one; input is
+  posted inside the guest instead.

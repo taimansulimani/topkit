@@ -1,8 +1,17 @@
-# Not changed by 1.1, so not re-filmed yet: `media/build.rb present-and-annotate --reference`
-# rebuilds the 1.0 edit from Tommy's Reframed project (~/Reframed), kept as
-# media/reference/present-and-annotate.edit.json, through the same pipeline. To re-film it,
-# add its shots here in the form of record-annotated.yaml, taking cuts and
-# zooms from that reference edit.
+# App Store preview 2, site tk_annotate.mp4, README 2.gif, App Store screenshot 2.
+#
+# Follows Tommy's 1.0 edit (~/Reframed/2.frm, kept as
+# media/reference/present-and-annotate.edit.json) shot for shot: numbered badges
+# on a Convene call, a circle round Waveform's play button, Measure on Ledger,
+# the Annotate menu, a freehand loop on Pulse, Halo on Nova, Magnify on Ledger and
+# the colour picker on Waveform. Same apps, clicks and drags (read from his
+# Reframed pointer data; `trace` replays his own hand-drawn paths), same zooms
+# and lengths, hard cuts between shots.
+#
+# Coordinates are screen points on the 1470 x 956 stage, top left origin. Zoom
+# `at` and `ease` are seconds from the start of the shot as it appears in the
+# video; `use` is the part of the shot kept, from its mark. Steps and setup:
+# media/stage/film.rb.
 
 id: present-and-annotate
 title: Present and annotate
@@ -15,6 +24,218 @@ deliver:
   preview: 2_present-and-annotate.mp4
   gif: 2.gif
   screenshot: 2_present-and-annotate.png
-  poster: 96
+  poster: 96 # frame of the composed video the screenshot freezes on (1.0: 96)
 
-shots: []
+stage:
+  apps: [waveform, ledger, pulse, nova, convene]
+
+shots:
+  - name: badges
+    # Presenting Slate's Ship checklist on a Convene call: two numbered badges.
+    setup:
+      front: convene
+      steps:
+        - click: [315, 360] # Ship checklist in the shared Slate, as in 1.0
+        - wait: 0.8
+        - click: [518, 523] # tick Build 233 and untick Visualiser, as in 1.0
+        - wait: 0.3
+        - click: [512, 561]
+        - wait: 0.5
+        - key: ctrl+shift+n # Annotate with Numbered Badge
+        - wait: 0.8
+        - move: { to: [505, 561], dur: 0.5 }
+        - wait: 0.3
+    steps:
+      - move: { to: [513, 561], dur: 0.15 }
+      - click: null
+      - wait: 1.0
+      - move: { to: [513, 463], dur: 0.6 }
+      - click: null
+      - wait: 0.2
+      - move: { to: [457, 510], dur: 0.6 }
+      - wait: 0.5
+    use: [0, 3.2]
+
+  - name: circle
+    # Waveform with a red X on Home; draw a circle round the play button.
+    setup:
+      steps:
+        - key: escape # deselect
+        - wait: 0.3
+        - key: escape # disarm
+        - wait: 0.3
+        - key: escape # end Annotate
+        - wait: 0.6
+      front: waveform
+      steps2:
+        - key: ctrl+shift+y # Sticker (Red X)
+        - wait: 0.8
+        - click: [181, 164]
+        - wait: 0.4
+        - key: ctrl+shift+c # Circle
+        - wait: 0.5
+        - move: { to: [363, 240], dur: 0.5 }
+        - wait: 0.3
+    zoom: { level: 2.0, centre: [0, 0], at: 0, ease: 0 }
+    steps:
+      - move: { to: [424, 225], dur: 0.5 }
+      - drag: { from: [424, 225], to: [538, 324], dur: 0.6 }
+      - wait: 1.0
+    use: [0, 2.34]
+
+  - name: measure
+    # Ledger Black: three Measure lines already down, then a Grid box dragged
+    # over the spending card as the zoom comes out. Magenta, as in 1.0.
+    setup:
+      steps:
+        - key: escape
+        - wait: 0.3
+        - key: escape
+        - wait: 0.3
+        - key: escape
+        - wait: 0.6
+      front: ledger
+      steps2:
+        - click: [130, 325] # Ledger Black, the account selected in 1.0
+        - wait: 0.6
+        - brush_colour: [0.54, 0.11, 0.53] # 1.0's magenta
+        - key: ctrl+shift+m # Measure
+        - wait: 0.8
+        - drag: { from: [683, 414], to: [681, 501], dur: 0.9 }
+        - drag: { from: [785, 505], to: [786, 562], dur: 0.8 }
+        - drag: { from: [711, 618], to: [710, 734], dur: 1.2 }
+        - key: ctrl+shift+j # Grid, for the box over the spending card
+        - wait: 0.5
+    zoom: { level: 2.0, centre: [0.4831, 0.7673], at: 0, ease: 0, out: 1.68 }
+    steps:
+      - wait: 0.5
+      - move: { to: [1005, 344], dur: 0.55 }
+      - wait: 0.5
+      - drag: { from: [1005, 344], to: [1439, 734], dur: 1.4 }
+    use: [0, 3.59]
+
+  - name: menu
+    # The Topkit menu's Annotate submenu over the black desktop: down from
+    # Rectangle to Arrow to Redact.
+    setup:
+      steps:
+        - key: escape
+        - wait: 0.3
+        - key: escape
+        - wait: 0.3
+        - key: escape
+        - wait: 0.6
+      front: finder
+      steps2:
+        - key: cmd+alt+w # no Finder windows
+        - wait: 0.3
+        - key: cmd+alt+h # hide the other apps
+        - wait: 0.8
+        - click: menubar.Topkit
+        - wait: 0.8
+        - hover: { to: menu.Annotate, dur: 0.5, hold: 0.7 }
+        - move: { to: menu.Rectangle, dur: 0.5 }
+        - wait: 0.3
+    zoom: { level: 3.4, centre: [0.806, 0.696], at: 0, ease: 0 }
+    steps:
+      - move: { to: menu.Arrow, dur: 1.3 }
+      - wait: 0.4
+      - move: { to: menu.Redact, dur: 0.7 }
+      - wait: 0.45
+    use: [0, 2.88]
+
+  - name: freehand
+    # Pulse with the W12 bar's tooltip up; a freehand loop round it.
+    setup:
+      steps:
+        - key: escape
+        - wait: 0.3
+        - key: escape
+        - wait: 0.5
+      front: pulse
+      steps2:
+        - hover: { to: [939, 498], dur: 0.6, hold: 0.6 }
+        - brush_colour: default # red (the measure shot left it magenta)
+        - key: ctrl+shift+d # Freehand
+        - wait: 0.8
+    zoom: { level: 2.0, centre: [0.6819, 0.4464], at: 0.57, ease: 0.5 }
+    steps:
+      - trace: { points: [[939, 498, 0.01], [937, 452, 0.11], [928, 428, 0.21], [923, 419, 0.32], [920, 406, 0.42], [919, 404, 0.53]] }
+      - trace:
+          press: true
+          points: [[919, 404, 0.53], [919, 404, 0.63], [906, 403, 0.73], [876, 408, 0.84], [854, 435, 0.94], [846, 461, 1.05],
+                   [865, 497, 1.15], [898, 516, 1.25], [952, 524, 1.36], [995, 518, 1.46], [1020, 491, 1.57], [1028, 457, 1.67],
+                   [1005, 429, 1.77], [974, 410, 1.88], [950, 402, 1.98], [927, 402, 2.09], [910, 407, 2.19]]
+      - trace: { points: [[910, 407, 2.29], [932, 432, 2.40], [997, 498, 2.50], [1022, 539, 2.61], [1031, 567, 2.71], [1035, 577, 2.81], [1035, 579, 3.02]] }
+      - wait: 0.3
+    use: [0, 3.21]
+
+  - name: halo
+    # Nova with Halo following the pointer.
+    setup:
+      steps:
+        - key: escape
+        - wait: 0.3
+        - key: escape
+        - wait: 0.3
+        - key: escape
+        - wait: 0.6
+      front: nova
+      steps2:
+        - halo_colour: [0, 1, 0] # 1.0's green ring
+        - move: { to: [419, 452], dur: 0.5 }
+        - key: ctrl+shift+h # Halo
+        - wait: 0.8
+    steps:
+      - trace: { points: [[419, 452, -0.50], [435, 452, -0.34], [447, 452, -0.19], [463, 453, -0.04], [472, 454, 0.11], [484, 457, 0.26],
+                          [490, 457, 0.42], [500, 457, 0.57], [512, 457, 0.72], [519, 457, 0.87], [524, 457, 1.02], [525, 457, 1.18], [526, 458, 1.33]] }
+      - wait: 0.9
+    use: [0, 2.2]
+
+  - name: magnify
+    # Ledger under the magnifying glass.
+    setup:
+      steps:
+        - key: ctrl+shift+h # Halo off
+        - wait: 0.5
+      front: ledger
+      steps2:
+        - move: { to: [865, 722], dur: 0.5 }
+        - key: ctrl+shift+z # Magnify
+        - wait: 0.8
+    zoom: { level: 2.0, centre: [0.6554, 0.6637], at: 1.25, ease: 0.5 }
+    steps:
+      - trace: { points: [[865, 722, -0.04], [881, 697, 0.11], [888, 664, 0.27], [895, 653, 0.42], [916, 643, 0.57], [932, 638, 0.72],
+                          [941, 637, 0.87], [949, 637, 1.03], [953, 637, 1.18], [955, 636, 1.33], [957, 634, 1.63], [960, 634, 1.94],
+                          [963, 634, 2.24], [965, 634, 2.70], [968, 634, 3.46]] }
+    use: [0, 3.44]
+
+  - name: picker
+    # Waveform playing Chrome Hearts; the colour picker samples the cover art twice,
+    # Shift held (multi-sample), as in 1.0.
+    setup:
+      steps:
+        - key: escape # Magnify off
+        - wait: 0.5
+      front: waveform
+      steps2:
+        - click: [354, 455] # play Chrome Hearts
+        - wait: 0.6
+        - move: { to: [223, 223], dur: 0.5 }
+        - key: ctrl+shift+i # Pick Colour
+        - wait: 0.8
+    zoom: { level: 1.6, centre: [0, 0], at: 0, ease: 0 }
+    steps:
+      - trace: { points: [[223, 223, -0.29], [243, 207, -0.09], [268, 182, 0.11], [279, 172, 0.31], [283, 169, 0.52], [289, 167, 0.73]] }
+      - wait: 0.15
+      - hold: shift # multi-sample: the lens stays and each click adds a swatch
+      - wait: 0.2
+      - click: null
+      - wait: 0.2
+      - trace: { points: [[289, 167, 1.55], [323, 192, 1.76], [351, 214, 1.97], [369, 223, 2.18], [378, 228, 2.39], [381, 232, 2.59],
+                          [384, 235, 2.79], [389, 242, 3.00], [390, 246, 3.21], [391, 246, 3.42]] }
+      - wait: 0.3
+      - click: null
+      - wait: 1.1
+      - release: shift
+    use: [0, 5.1]

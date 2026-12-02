@@ -45,6 +45,7 @@ struct Clip: Decodable {
   let start: Double
   let end: Double
   let src_in: Double
+  let cursor: Bool? // false: no pointer drawn over this clip (a still hold)
 }
 
 struct CursorSettings: Decodable {
@@ -264,9 +265,18 @@ final class ClipReader {
     self.w = w
     self.h = h
     proc.executableURL = URL(fileURLWithPath: "/usr/bin/env")
+    // The stage's captures are variable frame rate: ScreenCaptureKit sends no
+    // frame while the screen is still. Seeking the input would start the clip at
+    // the first frame after `from` (a still stretch is lost and the shot runs
+    // early), so start decoding well before it with the real timestamps kept,
+    // fill the gaps with the frame on screen (fps), then cut at `from` on the
+    // output side.
     proc.arguments = [
-      "ffmpeg", "-v", "error", "-ss", String(format: "%.4f", from), "-i", src.path, "-t", String(format: "%.4f", dur),
-      "-vf", "fps=\(fps),scale=\(w):\(h):flags=lanczos", "-f", "rawvideo", "-pix_fmt", "rgba", "-",
+      "ffmpeg", "-v", "error", "-hwaccel", "videotoolbox", "-ss", String(format: "%.4f", max(0, from - 30)),
+      "-copyts", "-i", src.path,
+      "-vf", "fps=\(fps),scale=\(w):\(h):flags=lanczos",
+      "-ss", String(format: "%.4f", from), "-t", String(format: "%.4f", dur),
+      "-f", "rawvideo", "-pix_fmt", "rgba", "-",
     ]
     let pipe = Pipe()
     proc.standardOutput = pipe
@@ -414,7 +424,7 @@ for n in n0..<n1 {
     ctx.draw(img, in: CGRect(x: drawRect.minX, y: 0, width: drawRect.width, height: drawRect.height))
     ctx.restoreGState()
 
-    if let ptr, cur.show ?? true {
+    if let ptr, cur.show ?? true, c.cursor ?? true {
       let drawScale = ow / fullW
       let zscale = r.width < 1 ? 1 / r.width : 1
       if cur.show_clicks ?? true {

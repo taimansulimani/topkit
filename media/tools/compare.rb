@@ -6,8 +6,15 @@
 #
 #   media/tools/compare.rb OLD NEW SHEET.png [--every 1.5] [--width 720]
 #   media/tools/compare.rb OLD.png NEW.png SHEET.png
+#   media/tools/compare.rb OLD NEW SHEET.png --shots OLD_EDIT.json,NEW_EDIT.json[,SKIP...]
+#
+# --shots lines the two up shot by shot instead (when the new edit has shots the
+# old one lacks): for each clip in the old edit and the matching clip in the new
+# one, a frame just after it starts and just before it ends. SKIP lists new clip
+# numbers (0-based) with no old counterpart; they get a row of their own.
 
 require "fileutils"
+require "json"
 require "optparse"
 require "tmpdir"
 
@@ -15,6 +22,7 @@ opts = { every: 1.5, width: 720 }
 OptionParser.new do |o|
   o.on("--every S", Float) { |v| opts[:every] = v }
   o.on("--width W", Integer) { |v| opts[:width] = v }
+  o.on("--shots LIST") { |v| opts[:shots] = v.split(",") }
 end.parse!
 old, new, sheet = ARGV
 abort("usage: compare.rb OLD NEW SHEET.png [--every S] [--width W]") unless sheet
@@ -39,13 +47,42 @@ Dir.mktmpdir("compare") do |dir|
             len = [duration(old), duration(new)].min
             (0..((len - 0.05) / opts[:every]).floor).map { |i| (i * opts[:every]).round(2) }
           end
-  times.each_with_index do |t, i|
+  # Pairs of [old time or nil, new time or nil, label].
+  pairs = times.map { |t| [t, t, t ? format("%.2f s", t) : ""] }
+  if opts[:shots]
+    clips = ->(f) { JSON.parse(File.read(f))["clips"].map { |c| [c["start"], c["end"]] } }
+    olds = clips.(opts[:shots][0])
+    news = clips.(opts[:shots][1])
+    skip = opts[:shots][2..].map(&:to_i)
+    pairs = []
+    news.each_index.reject { |j| skip.include?(j) }.zip(olds).each_with_index do |(j, o), k|
+      n = news[j]
+      [[0.3, "start"], [-0.3, "end"]].each do |d, at|
+        ot = o && (d.positive? ? o[0] + d : o[1] + d)
+        nt = d.positive? ? n[0] + d : n[1] + d
+        pairs << [ot, nt, format("shot %d %s: old %s, new %.2f s", k + 1, at, ot ? format("%.2f s", ot) : "none", nt)]
+      end
+    end
+    skip.each do |j|
+      n = news[j]
+      at = pairs.index { |_, nt, _| nt && nt > n[0] } || pairs.size
+      ins = [[nil, n[0] + 0.3, format("new shot: %.2f s", n[0] + 0.3)],
+             [nil, (n[0] + n[1]) / 2, format("new shot: %.2f s", (n[0] + n[1]) / 2)],
+             [nil, n[1] - 0.3, format("new shot: %.2f s", n[1] - 0.3)]]
+      pairs.insert(at, *ins)
+    end
+  end
+  pairs.each_with_index do |(ot, nt, label), i|
     a = File.join(dir, "a#{i}.png")
     b = File.join(dir, "b#{i}.png")
-    grab(old, t, opts[:width], a)
-    grab(new, t, opts[:width], b)
+    if ot || !opts[:shots]
+      grab(old, ot, opts[:width], a)
+    else
+      grab(new, nt, opts[:width], a)
+      system("magick", a, "-fill", "#222", "-colorize", "100", a) # no old frame
+    end
+    grab(new, nt, opts[:width], b)
     row = File.join(dir, format("r%03d.png", i))
-    label = t ? format("%.2f s", t) : ""
     system("magick", a, b, "-background", "#222", "-splice", "8x0", "+append", "-chop", "8x0",
            "-gravity", "northwest", "-background", "#222", "-splice", "0x28",
            "-fill", "#ddd", "-font", "/System/Library/Fonts/SFNS.ttf", "-pointsize", "18",
