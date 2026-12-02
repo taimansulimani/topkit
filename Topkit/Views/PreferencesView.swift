@@ -1,5 +1,6 @@
 import SwiftUI
 import CoreGraphics
+import StoreKit
 
 private enum PreferencesKeys {
     static let screenshotSaveFolder = "screenshotSaveFolder"
@@ -1618,11 +1619,40 @@ enum AppVersionLabel {
         }
     }
 
-    /// Debug at compile time; a TestFlight install carries a sandbox receipt,
-    /// an App Store one a production receipt.
-    static func channel(isDebug: Bool, receiptURL: URL?) -> Channel {
+    /// Where the store says this copy came from. TestFlight copies run in the
+    /// sandbox environment; App Store copies in production.
+    enum StoreEnvironment: Equatable {
+        case production
+        case sandbox
+    }
+
+    /// Debug at compile time. Otherwise the store environment decides: sandbox is
+    /// TestFlight. Unknown (not looked up yet, or no receipt) reads as the App Store,
+    /// so a paying user never sees a build number by mistake.
+    static func channel(isDebug: Bool, storeEnvironment: StoreEnvironment?) -> Channel {
         if isDebug { return .debug }
-        return receiptURL?.lastPathComponent == "sandboxReceipt" ? .testFlight : .appStore
+        return storeEnvironment == .sandbox ? .testFlight : .appStore
+    }
+
+    /// Set once at launch by `resolveStoreEnvironment()`.
+    ///
+    /// On the Mac the receipt file is always `_MASReceipt/receipt`, TestFlight or not
+    /// (the `sandboxReceipt` name is iOS only), so the file name can't tell them
+    /// apart. StoreKit's app transaction can.
+    private(set) static var storeEnvironment: StoreEnvironment?
+
+    /// Looks up the store environment from StoreKit. Only for copies that carry a
+    /// receipt: without one StoreKit may ask the user to sign in to the App Store.
+    static func resolveStoreEnvironment() async {
+        #if DEBUG
+        return
+        #else
+        guard let receiptURL = Bundle.main.appStoreReceiptURL,
+              FileManager.default.fileExists(atPath: receiptURL.path) else { return }
+        guard let result = try? await AppTransaction.shared else { return }
+        let environment: StoreEnvironment = result.unsafePayloadValue.environment == .production ? .production : .sandbox
+        await MainActor.run { storeEnvironment = environment }
+        #endif
     }
 
     static var currentChannel: Channel {
@@ -1631,7 +1661,7 @@ enum AppVersionLabel {
         #else
         let isDebug = false
         #endif
-        return channel(isDebug: isDebug, receiptURL: Bundle.main.appStoreReceiptURL)
+        return channel(isDebug: isDebug, storeEnvironment: storeEnvironment)
     }
 
     static var current: String {

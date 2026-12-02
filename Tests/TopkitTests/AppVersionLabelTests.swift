@@ -36,11 +36,18 @@ final class AppVersionLabelTests: XCTestCase {
         XCTAssertEqual(AppVersionLabel.text(short: "", build: nil, channel: .appStore), "1.0")
     }
 
-    func testTheChannelComesFromTheBuildAndReceipt() {
-        let receipts = URL(fileURLWithPath: "/Applications/Topkit.app/Contents/_MASReceipt")
-        XCTAssertEqual(AppVersionLabel.channel(isDebug: true, receiptURL: receipts.appendingPathComponent("receipt")), .debug)
-        XCTAssertEqual(AppVersionLabel.channel(isDebug: false, receiptURL: receipts.appendingPathComponent("sandboxReceipt")), .testFlight)
-        XCTAssertEqual(AppVersionLabel.channel(isDebug: false, receiptURL: receipts.appendingPathComponent("receipt")), .appStore)
+    /// On the Mac a TestFlight copy's receipt is named `receipt`, same as an App
+    /// Store copy's, so the store environment decides, not the file name.
+    func testTheChannelComesFromTheBuildAndStoreEnvironment() {
+        XCTAssertEqual(AppVersionLabel.channel(isDebug: true, storeEnvironment: .sandbox), .debug)
+        XCTAssertEqual(AppVersionLabel.channel(isDebug: true, storeEnvironment: nil), .debug)
+        XCTAssertEqual(AppVersionLabel.channel(isDebug: false, storeEnvironment: .sandbox), .testFlight)
+        XCTAssertEqual(AppVersionLabel.channel(isDebug: false, storeEnvironment: .production), .appStore)
+    }
+
+    /// Not looked up yet, or no receipt: never show a paying user the build number.
+    func testAnUnknownStoreEnvironmentReadsAsTheAppStore() {
+        XCTAssertEqual(AppVersionLabel.channel(isDebug: false, storeEnvironment: nil), .appStore)
     }
 
     /// The real plist values, whatever they are, must produce a usable line.

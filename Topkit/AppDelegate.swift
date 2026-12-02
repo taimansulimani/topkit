@@ -211,6 +211,9 @@ public class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWin
         // Register default preferences
         registerDefaults()
 
+        // TestFlight or App Store: decides whether About shows the build number.
+        Task { await AppVersionLabel.resolveStoreEnvironment() }
+
         // Start background permission monitor for screen recording.
         PermissionManager.shared.startScreenRecordingPermissionMonitor()
 
