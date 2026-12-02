@@ -929,8 +929,8 @@ struct ClipboardHistoryTab: View {
             // project.pbxproj. The `#if` is a kill switch, not an App-Store exclusion. It posts a
             // single synthetic ⌘V via CGEvent.post, gated by the PostEvent TCC service
             // (kTCCServicePostEvent) — sandbox-compatible per Apple DTS and distinct from the
-            // Accessibility (AX) API, even though macOS lists it under "Accessibility" in System
-            // Settings. See APP_STORE_REVIEW_NOTES.md for the Guideline 2.4.5 justification.
+            // Accessibility (AX) API, even though macOS lists it under "Accessibility" (macOS 27:
+            // "Device Control and Data Access") in System Settings. See APP_STORE_REVIEW_NOTES.md for the Guideline 2.4.5 justification.
             SectionHeader(title: "Auto Paste")
 
             VStack(alignment: .leading, spacing: 8) {
@@ -947,7 +947,7 @@ struct ClipboardHistoryTab: View {
                         autoPasteMonitor.refresh()
                     }
 
-                Text("Pastes the selected item into the focused app. Needs Accessibility permission.")
+                Text("Pastes the selected item into the focused app. Needs \(PermissionManager.postEventSettingsPaneName) permission.")
                     .font(.caption)
                     .foregroundColor(.secondary)
 
@@ -1270,19 +1270,20 @@ struct ClipboardHistoryTab: View {
         let color: Color
         let symbol: String
         let message: String
+        let pane = PermissionManager.postEventSettingsPaneName
         switch access {
         case .granted:
             color = .green
             symbol = "checkmark.circle.fill"
-            message = "Accessibility permission granted — auto-paste is active."
+            message = "\(pane) permission granted — auto-paste is active."
         case .denied:
             color = .red
             symbol = "exclamationmark.triangle.fill"
-            message = "Accessibility permission needed. Enable Topkit under System Settings ▸ Privacy & Security ▸ Accessibility."
+            message = "\(pane) permission needed. Enable Topkit under System Settings ▸ Privacy & Security ▸ \(pane)."
         case .unknown:
             color = .secondary
             symbol = "clock.fill"
-            message = "Checking accessibility permission…"
+            message = "Checking \(pane) permission…"
         }
         return HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: symbol)

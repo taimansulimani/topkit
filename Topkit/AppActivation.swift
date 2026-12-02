@@ -26,6 +26,31 @@ enum AppActivation {
             body: present
         )
     }
+
+    /// macOS draws permission prompts from separate system apps (universalAccessAuthWarn for
+    /// Accessibility / Device Control and Data Access and Screen Recording, UserNotificationCenter
+    /// for others). Topkit being active puts the prompt in front but leaves it unfocused, so after
+    /// requesting, wait for the prompt's window and hand activation to its app: the prompt becomes
+    /// the active window, ready for Return or a click. Gives up quietly after ~3 s.
+    static func focusSystemPermissionPrompt(attempt: Int = 0) {
+        let promptApps: Set<String> = [
+            "com.apple.accessibility.universalAccessAuthWarn",
+            "com.apple.UserNotificationCenter",
+        ]
+        let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
+        let ownerPIDs = Set(windows.compactMap { $0[kCGWindowOwnerPID as String] as? pid_t })
+        if let prompt = NSWorkspace.shared.runningApplications.first(where: {
+            promptApps.contains($0.bundleIdentifier ?? "") && ownerPIDs.contains($0.processIdentifier)
+        }) {
+            NSApp.yieldActivation(to: prompt)
+            prompt.activate(from: NSRunningApplication.current, options: [])
+            return
+        }
+        guard attempt < 30 else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            focusSystemPermissionPrompt(attempt: attempt + 1)
+        }
+    }
 }
 
 /// Runs `body` exactly once: immediately when the app is already active, otherwise on the first
