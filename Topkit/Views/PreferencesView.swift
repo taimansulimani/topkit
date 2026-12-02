@@ -1618,12 +1618,40 @@ enum AppVersionLabel {
         }
     }
 
-    /// Debug at compile time; a TestFlight install carries a sandbox receipt,
-    /// an App Store one a production receipt.
-    static func channel(isDebug: Bool, receiptURL: URL?) -> Channel {
-        if isDebug { return .debug }
-        return receiptURL?.lastPathComponent == "sandboxReceipt" ? .testFlight : .appStore
+    /// Where the store says this copy came from. TestFlight copies run in the
+    /// sandbox environment; App Store copies in production.
+    enum StoreEnvironment: Equatable {
+        case production
+        case sandbox
     }
+
+    /// Debug at compile time. Otherwise the store environment decides: sandbox is
+    /// TestFlight. Unknown (not looked up yet, or no receipt) reads as the App Store,
+    /// so a paying user never sees a build number by mistake.
+    static func channel(isDebug: Bool, storeEnvironment: StoreEnvironment?) -> Channel {
+        if isDebug { return .debug }
+        return storeEnvironment == .sandbox ? .testFlight : .appStore
+    }
+
+    /// Reads the store environment out of the App Store receipt.
+    ///
+    /// On the Mac the receipt file is always `_MASReceipt/receipt`, TestFlight or not
+    /// (the `sandboxReceipt` name is iOS only), so the file name can't tell them
+    /// apart. The receipt's environment field can: a TestFlight receipt carries
+    /// `ProductionSandbox`, an App Store one `Production`. No receipt (Topkit Dev, a
+    /// local build) gives nil.
+    static func storeEnvironment(receipt: Data?) -> StoreEnvironment? {
+        guard let receipt else { return nil }
+        if receipt.range(of: Data("ProductionSandbox".utf8)) != nil { return .sandbox }
+        if receipt.range(of: Data("Production".utf8)) != nil { return .production }
+        return nil
+    }
+
+    /// Read once, the first time the version line is shown.
+    static let storeEnvironment: StoreEnvironment? = {
+        guard let url = Bundle.main.appStoreReceiptURL else { return nil }
+        return storeEnvironment(receipt: try? Data(contentsOf: url))
+    }()
 
     static var currentChannel: Channel {
         #if DEBUG
@@ -1631,7 +1659,7 @@ enum AppVersionLabel {
         #else
         let isDebug = false
         #endif
-        return channel(isDebug: isDebug, receiptURL: Bundle.main.appStoreReceiptURL)
+        return channel(isDebug: isDebug, storeEnvironment: storeEnvironment)
     }
 
     static var current: String {
