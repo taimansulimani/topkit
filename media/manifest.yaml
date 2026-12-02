@@ -1,0 +1,430 @@
+# Topkit media list: every screenshot, video and GIF of the app that people see
+# outside the app, what each one shows, and the code that draws it.
+#
+# scripts/media-check.rb reads this file and lists assets that may be out of date:
+#   1. a `sources` file changed since `made_from`
+#   2. a `text` string shown in the asset no longer exists in Topkit/ (Swift string
+#      literals, or an en-GB value in Localizable.xcstrings whose key is still used)
+#
+# Fields
+#   id          stable name for the asset (one piece of footage or one screenshot)
+#   files       every file cut from it, with where it is used. Paths starting with
+#               `topkitapp.com:` live in the site repo (~/Projects/topkitapp.com).
+#               fastlane/screenshots and fastlane/app-previews are gitignored: they
+#               exist only on Tommy's Mac, never in CI.
+#   frame       the black canvas, logo, title and caption added around the capture
+#   shows       what is on screen, in words
+#   text        strings visible in the capture, exactly as on screen (en-GB). Only
+#               strings that exist whole in the code; numbers, dates and demo-app
+#               content are left out.
+#   sources     files (git pathspec globs) that draw what is visible
+#   made        when it was made, from the capture's own clock or the file dates
+#   made_from   the commit the asset is taken to show
+#
+# made_from is an estimate for every asset below. The repo was re-rooted on
+# 1 Sep 2026: its first commit, a141dad "Initial open-source release of Topkit",
+# is the earliest code we have. All assets were captured 16 Aug - 8 Sep 2026, so
+# a141dad is the closest commit to each; code changed between the capture and
+# 1 Sep is invisible to the check. When an asset is re-made, set made_from to the
+# commit it was made from and drop made_from_is_estimate.
+
+version: 1
+
+assets:
+  - id: screenshot-copy-and-paste
+    kind: screenshot
+    made: 2026-08-16 (menu bar clock reads 16 Aug 09:31; files written 26 Aug)
+    made_from: a141dad
+    made_from_is_estimate: true
+    files:
+      - path: fastlane/screenshots/en-GB/1_copy-and-paste.png
+        used_in: App Store screenshot 1 (en-GB)
+      - path: fastlane/screenshots/en-US/1_copy-and-paste.png
+        used_in: App Store screenshot 1 (en-US, same file as en-GB)
+    frame:
+      title: Copy and paste
+      caption: History for copied text and images. Search and pin, optional previews and auto-paste.
+      made_by: ~/Projects/topkit feature videos/build_screenshots.py
+    shows: |
+      Topkit menu open from the menu bar icon on a black desktop. Search field at the
+      top, then ten clipboard rows: numbered text rows ("1. 2. annotate - the topkit
+      menu ...", first row highlighted with its pin button), two image rows with
+      thumbnails ("4. Image", "8. Image"), a colour row with a pink swatch
+      ("6. #e0559e"), then "11 - 20" folder with a chevron. Below the divider the tool
+      items with shortcut glyphs: Screenshot ⌃⇧S, Record Screen ⌃⇧R, Pick Colour ⌃⇧I,
+      Magnify (cut off at the bottom).
+    text:
+      - Search
+      - Image
+      - Screenshot
+      - Record Screen
+      - Pick Colour
+      - Magnify
+      - ⌃⇧S
+      - ⌃⇧R
+      - ⌃⇧I
+    sources:
+      - Topkit/AppDelegate.swift
+      - Topkit/Views/ClipboardRowMenuView.swift
+      - Topkit/Views/ClipboardSearchMenuView.swift
+      - Topkit/Models/ClipboardItem.swift
+      - Topkit/HexColorHelpers.swift
+      - Topkit/ImageHelpers.swift
+      - Topkit/ClipboardPinningHelpers.swift
+      - Topkit/Assets.xcassets/MenuBarIcon.imageset/**
+
+  - id: screenshot-present-and-annotate
+    kind: screenshot
+    made: 2026-08-16 (menu bar clock reads 16 Aug 23:08; files written 26 Aug)
+    made_from: a141dad
+    made_from_is_estimate: true
+    files:
+      - path: fastlane/screenshots/en-GB/2_present-and-annotate.png
+        used_in: App Store screenshot 2 (en-GB)
+      - path: fastlane/screenshots/en-US/2_present-and-annotate.png
+        used_in: App Store screenshot 2 (en-US, same file as en-GB)
+    frame:
+      title: Present and annotate
+      caption: Draw, text, stickers, redaction, badges, guides and measure on any app. Magnify, halo and colour picker.
+      made_by: ~/Projects/topkit feature videos/build_screenshots.py
+    shows: |
+      A video call demo app (Convene) sharing the Slate notes app. Live annotations on
+      top: two numbered badges (1, 2), the second selected with orange handles and its
+      context bar above it (colour dot, stroke style, size slider, opacity, delete).
+      The live annotate tool strip at the bottom: Freehand, Rectangle, Circle, Arrow,
+      Text (Aa), Redact, Sticker, Numbered Badge (selected), Measure, Vertical Guide,
+      Horizontal Guide, Grid, Close. No Topkit text on screen.
+    text: []
+    sources:
+      - Topkit/AnnotateManager.swift
+      - Topkit/AnnotationRenderer.swift
+      - Topkit/LiveAnnotationOverlayWindow.swift
+      - Topkit/Models/Annotation.swift
+      - Topkit/Views/AnnotateToolStrip.swift
+      - Topkit/Views/AnnotationContextBar.swift
+      - Topkit/Views/AnnotationToolbarChrome.swift
+      - Topkit/Assets.xcassets/MenuBarIcon.imageset/**
+
+  - id: screenshot-record-annotated
+    kind: screenshot
+    made: 2026-08-20 (menu bar clock reads 20 Aug 20:3x; files written 26 Aug)
+    made_from: a141dad
+    made_from_is_estimate: true
+    files:
+      - path: fastlane/screenshots/en-GB/3_record-annotated.png
+        used_in: App Store screenshot 3 (en-GB)
+      - path: fastlane/screenshots/en-US/3_record-annotated.png
+        used_in: App Store screenshot 3 (en-US, same file as en-GB)
+    frame:
+      title: Record annotated screenshots and videos
+      caption: Window or region. Copy to clipboard or save to a folder. Optional subtitles and mic audio.
+      made_by: ~/Projects/topkit feature videos/build_screenshots.py
+    shows: |
+      Region screenshot over the Orbit calendar demo app: dimmed screen, a white
+      selection box with eight handles around the "Design crit" event, a red freehand
+      line inside it. Under it the screenshot toolbar: Freehand (selected), Rectangle,
+      Circle, Arrow, Text (Aa), Redact, Sticker with dropdown, Numbered Badge, Measure,
+      Vertical Guide, Horizontal Guide, Grid, divider, Close, Save. Second row: size
+      slider, red colour square, stroke style, opacity. 1.1 adds a Scrolling button
+      before Close on this region toolbar, which this screenshot does not show.
+    text: []
+    sources:
+      - Topkit/ScreenshotManager.swift
+      - Topkit/Views/ScreenshotSelectionView.swift
+      - Topkit/Views/ScreenshotAnnotationView.swift
+      - Topkit/Views/AnnotationToolbarChrome.swift
+      - Topkit/AnnotationRenderer.swift
+      - Topkit/Models/Annotation.swift
+
+  - id: screenshot-customise-everything
+    kind: screenshot
+    made: 2026-08-16 (menu bar clock reads 16 Aug 09:31; files written 26 Aug)
+    made_from: a141dad
+    made_from_is_estimate: true
+    files:
+      - path: fastlane/screenshots/en-GB/4_customise-everything.png
+        used_in: App Store screenshot 4 (en-GB)
+      - path: fastlane/screenshots/en-US/4_customise-everything.png
+        used_in: App Store screenshot 4 (en-US, same file as en-GB)
+    frame:
+      title: Customise everything
+      caption: Global shortcuts for every tool. Tool sizes, colours, clipboard history, auto-paste and notifications.
+      made_by: ~/Projects/topkit feature videos/build_screenshot_4.py
+    shows: |
+      Two Preferences windows on a black desktop with the Finder menu bar.
+      Back window, General tab: Behaviour (Launch on Login on, Play notification
+      sounds off, Show toast notifications on), Tool Sizes (Magnifying Glass, Halo,
+      Colour Picker; controls cut off), Annotation Colour (Default colour mode: Mono,
+      Colour: cyan well).
+      Front window, Shortcuts tab: "Click on a field and press your desired key
+      combination." then Screenshot ⌃⇧S, Record Screen ⌃⇧R, Pick Colour ⌃⇧I,
+      Magnify ⌃⇧Z, Halo ⌃⇧H, an "Annotate" heading, Freehand ⌃⇧D, Rectangle ⌃⇧B,
+      Circle ⌃⇧C, Arrow ⌃⇧A, Text ⌃⇧T, Redact ⌃⇧X, Sticker ⌃⇧Y, Numbered Badge ⌃⇧N
+      (cut off), each with a Clear button. Tabs: General, Clipboard, Shortcuts, About.
+    text:
+      - Preferences
+      - General
+      - Clipboard
+      - Shortcuts
+      - About
+      - Behaviour
+      - Launch on Login
+      - Play notification sounds
+      - Show toast notifications
+      - Tool Sizes
+      - "Magnifying Glass:"
+      - "Halo:"
+      - "Colour Picker:"
+      - Annotation Colour
+      - "Default colour mode:"
+      - Mono
+      - "Colour:"
+      - Click on a field and press your desired key combination.
+      - "Screenshot:"
+      - "Record Screen:"
+      - "Pick Colour:"
+      - "Magnify:"
+      - Annotate
+      - "Freehand:"
+      - "Rectangle:"
+      - "Circle:"
+      - "Arrow:"
+      - "Text:"
+      - "Redact:"
+      - "Sticker:"
+      - "Numbered Badge:"
+      - Clear
+      - ⌃⇧S
+      - ⌃⇧R
+      - ⌃⇧I
+      - ⌃⇧Z
+      - ⌃⇧H
+      - ⌃⇧D
+      - ⌃⇧B
+      - ⌃⇧C
+      - ⌃⇧A
+      - ⌃⇧T
+      - ⌃⇧X
+      - ⌃⇧Y
+      - ⌃⇧N
+    sources:
+      - Topkit/Views/PreferencesView.swift
+      - Topkit/AppDelegate.swift
+      - Topkit/ShortcutKeyParser.swift
+      - Topkit/Assets.xcassets/MenuBarIcon.imageset/**
+
+  # The three videos below are each one piece of footage. The site videos are the
+  # raw captures (5880x3824); the App Store previews put the same footage in the
+  # black frame (1920x1080); the README GIFs are scaled down from the site videos
+  # (720x468, same length).
+
+  - id: video-copy-and-paste
+    kind: video
+    made: 2026-08-16 (clock reads 16 Aug 09:31 - 09:40; site video committed 23 Aug, preview files 26 Aug)
+    made_from: a141dad
+    made_from_is_estimate: true
+    files:
+      - path: fastlane/app-previews/en-GB/1_copy-and-paste.mp4
+        used_in: App Store preview 1 (en-GB)
+      - path: fastlane/app-previews/en-US/1_copy-and-paste.mp4
+        used_in: App Store preview 1 (en-US, same file as en-GB)
+      - path: topkitapp.com:media/tk_copy_paste.mp4
+        used_in: topkitapp.com, "Copy and paste" feature video
+      - path: docs/gifs/1.gif
+        used_in: README, "Copy and paste"
+    frame:
+      title: Copy and paste
+      caption: History for copied text and images. Search and pin, optional previews and auto-paste.
+      made_by: ~/Projects/topkit feature videos/build_framed_videos.py (preview only)
+    shows: |
+      The Topkit menu (same as the copy-and-paste screenshot), hovering rows: pin
+      buttons, an image preview pops out beside "4. Image". Pasting into a notes app
+      with the menu opened at the caret. Typing "tok" in Search filters the history
+      (rows 5, 14, 20, 1, 10, 9, 16, 19, 7) with a hover tooltip showing the full text.
+      Full menu below the rows: Screenshot, Record Screen, Pick Colour, Magnify, Halo,
+      Annotate with chevron, Clear Clipboard, Preferences..., Quit Topkit, with their
+      shortcut glyphs. Ends pasting into the Nova code editor demo.
+    text:
+      - Search
+      - Image
+      - Screenshot
+      - Record Screen
+      - Pick Colour
+      - Magnify
+      - Halo
+      - Annotate
+      - Clear Clipboard
+      - Preferences...
+      - Quit Topkit
+      - ⌃⇧S
+      - ⌃⇧R
+      - ⌃⇧I
+      - ⌃⇧Z
+      - ⌃⇧H
+    sources:
+      - Topkit/AppDelegate.swift
+      - Topkit/Views/ClipboardRowMenuView.swift
+      - Topkit/Views/ClipboardSearchMenuView.swift
+      - Topkit/ClipboardSearchFilter.swift
+      - Topkit/FuzzyMatcher.swift
+      - Topkit/Models/ClipboardItem.swift
+      - Topkit/HexColorHelpers.swift
+      - Topkit/ImageHelpers.swift
+      - Topkit/ClipboardPinningHelpers.swift
+      - Topkit/ClipboardPasteboardHelpers.swift
+      - Topkit/Assets.xcassets/MenuBarIcon.imageset/**
+
+  - id: video-present-and-annotate
+    kind: video
+    made: 2026-08-16 to 2026-08-22 (clocks read 16 Aug 23:08, 22 Aug 13:35-13:38; site video committed 23 Aug)
+    made_from: a141dad
+    made_from_is_estimate: true
+    files:
+      - path: fastlane/app-previews/en-GB/2_present-and-annotate.mp4
+        used_in: App Store preview 2 (en-GB)
+      - path: fastlane/app-previews/en-US/2_present-and-annotate.mp4
+        used_in: App Store preview 2 (en-US, same file as en-GB)
+      - path: topkitapp.com:media/tk_annotate.mp4
+        used_in: topkitapp.com, "Present and annotate" feature video
+      - path: docs/gifs/2.gif
+        used_in: README, "Present and annotate"
+    frame:
+      title: Present and annotate
+      caption: Draw, text, stickers, redaction, badges, guides and measure on any app. Magnify, halo and colour picker.
+      made_by: ~/Projects/topkit feature videos/build_framed_videos.py (preview only)
+    shows: |
+      Opens on the Convene call with badges (as screenshot 2). A red circle drawn round
+      the play button in the Waveform music demo, a sticker on Home. Measure lines with
+      px labels on the Ledger demo. The Annotate submenu open from the Topkit menu:
+      Freehand ⌃⇧D, Rectangle ⌃⇧B, Circle ⌃⇧C (highlighted), Arrow ⌃⇧A, Text ⌃⇧T,
+      Redact ⌃⇧X, Sticker ⌃⇧Y, Numbered Badge ⌃⇧N, Measure ⌃⇧M, Vertical Guide ⌃⇧L,
+      beside Halo, Annotate, Clear Clipboard, Preferences..., Quit Topkit. A freehand
+      arrow on a chart. The halo ring round the cursor in the Nova editor. The
+      magnifying glass on Ledger with the "Magnify active" toast. The colour picker on
+      Waveform with the "Colour picker active" toast, a hex chip and
+      "⇧ multi-sample active".
+    text:
+      - Freehand
+      - Rectangle
+      - Circle
+      - Arrow
+      - Text
+      - Redact
+      - Sticker
+      - Numbered Badge
+      - Measure
+      - Vertical Guide
+      - Halo
+      - Annotate
+      - Clear Clipboard
+      - Preferences...
+      - Quit Topkit
+      - ⌃⇧D
+      - ⌃⇧B
+      - ⌃⇧C
+      - ⌃⇧A
+      - ⌃⇧T
+      - ⌃⇧X
+      - ⌃⇧Y
+      - ⌃⇧N
+      - ⌃⇧M
+      - ⌃⇧L
+      - Magnify active
+      - Colour picker active
+      - ⇧ multi-sample active
+    sources:
+      - Topkit/AppDelegate.swift
+      - Topkit/AnnotateManager.swift
+      - Topkit/AnnotationRenderer.swift
+      - Topkit/LiveAnnotationOverlayWindow.swift
+      - Topkit/Models/Annotation.swift
+      - Topkit/Views/AnnotateToolStrip.swift
+      - Topkit/Views/AnnotationContextBar.swift
+      - Topkit/Views/AnnotationToolbarChrome.swift
+      - Topkit/MagnifyingGlass.swift
+      - Topkit/MagnifyingGlassManager.swift
+      - Topkit/HaloManager.swift
+      - Topkit/LiveColorPicker.swift
+      - Topkit/ColorPickerManager.swift
+      - Topkit/ToastChrome.swift
+      - Topkit/ToastPresenter.swift
+      - Topkit/Assets.xcassets/MenuBarIcon.imageset/**
+
+  - id: video-record-annotated
+    kind: video
+    made: 2026-08-20 to 2026-08-21 (clocks read 20 Aug 20:3x, 21 Aug 20:47; site video committed 24 Aug)
+    made_from: a141dad
+    made_from_is_estimate: true
+    files:
+      - path: fastlane/app-previews/en-GB/3_record-annotated.mp4
+        used_in: App Store preview 3 (en-GB)
+      - path: fastlane/app-previews/en-US/3_record-annotated.mp4
+        used_in: App Store preview 3 (en-US, same file as en-GB)
+      - path: topkitapp.com:media/tk_record.mp4
+        used_in: topkitapp.com, "Record annotated screenshots and videos" feature video
+      - path: docs/gifs/3.gif
+        used_in: README, "Record annotated screenshots and videos"
+    frame:
+      title: Record annotated screenshots and videos
+      caption: Window or region. Copy to clipboard or save to a folder. Optional subtitles and mic audio.
+      made_by: ~/Projects/topkit feature videos/build_framed_videos.py (preview only)
+    shows: |
+      Region screenshots over the Orbit, Ledger and Waveform demos: selection box with
+      handles, the screenshot toolbar above or below it (Freehand ... Grid, Close,
+      Save, with the size / colour / stroke / opacity row), a circle and a sticker
+      being added, hovering Redact shows the tooltip "Redact (⌃⇧X)". A horizontal
+      guide on the Gather shop demo. Pasting the screenshot into the Nova editor.
+      A screen recording of Waveform with an arrow drawn live using the annotate tool
+      strip. The recording opens in the Topkit player: title
+      "Recording_2026-08-21_20-46-49.mov", Rename and Trim buttons, trim bar with
+      Trim and Cancel. 1.1 adds Scrolling to the region toolbar, Delete to the
+      player title bar, and GIF / Clicks to the record bar.
+    text:
+      - Redact
+      - Rename
+      - Trim
+      - Cancel
+    sources:
+      - Topkit/ScreenshotManager.swift
+      - Topkit/Views/ScreenshotSelectionView.swift
+      - Topkit/Views/ScreenshotAnnotationView.swift
+      - Topkit/Views/SelectionConfirmView.swift
+      - Topkit/Views/AnnotationToolbarChrome.swift
+      - Topkit/Views/AnnotationTooltip.swift
+      - Topkit/AnnotationToolShortcuts.swift
+      - Topkit/AnnotationRenderer.swift
+      - Topkit/Models/Annotation.swift
+      - Topkit/Views/AnnotateToolStrip.swift
+      - Topkit/ScreenRecordingManager.swift
+      - Topkit/RecordingSupport.swift
+      - Topkit/RecordingDestination.swift
+      - Topkit/Views/RecordingPlayerWindowController.swift
+
+  - id: video-site-hero
+    kind: video
+    made: 2026-09-08 (site commit 456fb99 "Stitch the annotate demo onto the hero clip")
+    made_from: a141dad
+    made_from_is_estimate: true
+    files:
+      - path: topkitapp.com:media/tk_hero.mp4
+        used_in: topkitapp.com, full-bleed hero background
+    frame:
+      title: none (no frame, full-bleed)
+      caption: none
+      made_by: hand-edited; source clips in ~/Projects/topkit feature videos/ (hero.mp4, hello_annotation.mp4)
+    shows: |
+      Black screen. "hello" written in rainbow freehand, then a vertical guide through
+      it, measure lines from the ends of the word with red px labels (196 px, 305 px),
+      a red cross sticker above the "l". The live annotate tool strip at the bottom
+      (Measure, then Sticker selected), and for a moment the context bar under it
+      (colour dot, stroke style, size slider, opacity, delete). No Topkit text apart
+      from the px labels.
+    text: []
+    sources:
+      - Topkit/AnnotateManager.swift
+      - Topkit/AnnotationRenderer.swift
+      - Topkit/LiveAnnotationOverlayWindow.swift
+      - Topkit/Models/Annotation.swift
+      - Topkit/Views/AnnotateToolStrip.swift
+      - Topkit/Views/AnnotationContextBar.swift
+      - Topkit/Views/AnnotationToolbarChrome.swift
