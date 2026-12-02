@@ -50,6 +50,19 @@ final class AppVersionLabelTests: XCTestCase {
         XCTAssertEqual(AppVersionLabel.channel(isDebug: false, storeEnvironment: nil), .appStore)
     }
 
+    /// The receipt's environment field: TestFlight receipts say ProductionSandbox,
+    /// App Store ones Production. Bytes either side stand in for the rest of the
+    /// signed receipt.
+    func testTheReceiptSaysWhichStoreTheCopyCameFrom() {
+        func receipt(_ environment: String) -> Data {
+            Data([0x30, 0x82, 0x0C, 0x13]) + Data(environment.utf8) + Data([0x30, 0x0B, 0x02, 0x01])
+        }
+        XCTAssertEqual(AppVersionLabel.storeEnvironment(receipt: receipt("ProductionSandbox")), .sandbox)
+        XCTAssertEqual(AppVersionLabel.storeEnvironment(receipt: receipt("Production")), .production)
+        XCTAssertNil(AppVersionLabel.storeEnvironment(receipt: Data([0x30, 0x82, 0x00, 0x01])))
+        XCTAssertNil(AppVersionLabel.storeEnvironment(receipt: nil))
+    }
+
     /// The real plist values, whatever they are, must produce a usable line.
     func testTheBundleReadsAsAVersionLine() {
         XCTAssertFalse(AppVersionLabel.current.isEmpty)

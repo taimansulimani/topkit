@@ -1,6 +1,5 @@
 import SwiftUI
 import CoreGraphics
-import StoreKit
 
 private enum PreferencesKeys {
     static let screenshotSaveFolder = "screenshotSaveFolder"
@@ -1634,26 +1633,25 @@ enum AppVersionLabel {
         return storeEnvironment == .sandbox ? .testFlight : .appStore
     }
 
-    /// Set once at launch by `resolveStoreEnvironment()`.
+    /// Reads the store environment out of the App Store receipt.
     ///
     /// On the Mac the receipt file is always `_MASReceipt/receipt`, TestFlight or not
     /// (the `sandboxReceipt` name is iOS only), so the file name can't tell them
-    /// apart. StoreKit's app transaction can.
-    private(set) static var storeEnvironment: StoreEnvironment?
-
-    /// Looks up the store environment from StoreKit. Only for copies that carry a
-    /// receipt: without one StoreKit may ask the user to sign in to the App Store.
-    static func resolveStoreEnvironment() async {
-        #if DEBUG
-        return
-        #else
-        guard let receiptURL = Bundle.main.appStoreReceiptURL,
-              FileManager.default.fileExists(atPath: receiptURL.path) else { return }
-        guard let result = try? await AppTransaction.shared else { return }
-        let environment: StoreEnvironment = result.unsafePayloadValue.environment == .production ? .production : .sandbox
-        await MainActor.run { storeEnvironment = environment }
-        #endif
+    /// apart. The receipt's environment field can: a TestFlight receipt carries
+    /// `ProductionSandbox`, an App Store one `Production`. No receipt (Topkit Dev, a
+    /// local build) gives nil.
+    static func storeEnvironment(receipt: Data?) -> StoreEnvironment? {
+        guard let receipt else { return nil }
+        if receipt.range(of: Data("ProductionSandbox".utf8)) != nil { return .sandbox }
+        if receipt.range(of: Data("Production".utf8)) != nil { return .production }
+        return nil
     }
+
+    /// Read once, the first time the version line is shown.
+    static let storeEnvironment: StoreEnvironment? = {
+        guard let url = Bundle.main.appStoreReceiptURL else { return nil }
+        return storeEnvironment(receipt: try? Data(contentsOf: url))
+    }()
 
     static var currentChannel: Channel {
         #if DEBUG
