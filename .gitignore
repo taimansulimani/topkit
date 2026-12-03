@@ -113,3 +113,7 @@ iOSInjectionProject/
 # Local README preview (not for GitHub)
 README.preview.html
 docs-screenshot-test-*.png
+
+# media/build.rb working files (renders, captures, compiled tools)
+media/out/
+media/.build/

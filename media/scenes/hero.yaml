@@ -1,0 +1,84 @@
+# The site hero, tk_hero.mp4 (no App Store asset).
+#
+# Follows Tommy's 1.0 hero (~/Reframed/hero_annotation.frm, stitched onto the
+# site's tk_draw.mp4 in topkitapp.com 456fb99): the hand-drawn "hello" fills the
+# screen (the stage's desktop is tk_draw's last frame, menu bar hidden), then
+# Annotate: a vertical guide placed and dragged to the middle, Measure lines from
+# the "o" to the right edge and from the "h" to the left edge, a red X over the
+# second "l", Esc so the toolbar goes, and a long still hold before the loop.
+# Positions and timing read off his clip (2940 x 1912) at half scale.
+#
+# Coordinates are screen points on the 1470 x 956 stage, top left origin; steps:
+# media/stage/film.rb.
+
+id: hero
+title: Hero
+fps: 60
+cursor: { size: 24, show_clicks: false }
+
+deliver:
+  hero:
+    file: tk_hero.mp4
+    intro: ~/Projects/topkitapp.com/media/tk_draw.mp4
+    crossfade: 0.38
+    lift: 100 # px: the toolbar sits clear of the page's bottom edge, as in 1.0
+    paint_out: [[1448, 0, 22, 18]] # the screen-recording dot, as in 1.0
+
+stage:
+  apps: []
+  wallpaper: ~/Projects/topkitapp.com/media/tk_draw.mp4 # its last frame
+  menu_bar: false
+
+shots:
+  - name: annotate
+    setup:
+      front: finder
+      steps:
+        - key: cmd+alt+w # no Finder windows
+        - wait: 0.3
+        - key: cmd+alt+h # hide the other apps
+        - wait: 0.8
+        - move: { to: [1127, 707], dur: 0.4 }
+        - wait: 0.6
+    # Times (`at`, seconds after the shot starts) from his clip: toolbar up at
+    # 1.4 s, guide placed at 2.9 and dragged to the middle by 4.2, Measure to the
+    # right edge at 7.4 to 7.9 and to the left edge at 9.8 to 10.2, the red X at
+    # 13.2. The toolbar is still up at the cut, as in 1.0; Esc comes after it, so
+    # the hold starts clean.
+    steps:
+      - at: 1.25
+      - key: ctrl+shift+l # Annotate with Vertical Guide
+      - move: { to: [805, 722], dur: 1.0 }
+      - at: 2.85
+      - click: null # place the guide
+      - drag: { from: [805, 722], to: [736, 735], dur: 0.75, lead: 0 } # to the middle
+      - wait: 0.4
+      - move: { to: [810, 705], dur: 0.6 }
+      - at: 6.0
+      - key: ctrl+shift+m # Measure
+      - move: { to: [1166, 262], dur: 0.7 }
+      - at: 7.25
+      - drag: { from: [1166, 262], to: [1469, 262], dur: 0.4, lead: 0 } # the "o" to the right edge
+      - move: { to: [197, 640], dur: 0.9 }
+      - at: 9.65
+      - drag: { from: [197, 640], to: [1, 640], dur: 0.35, lead: 0 } # the "h" to the left edge
+      - wait: 0.6
+      - move: { to: [378, 675], dur: 0.5 }
+      - at: 12.3
+      - key: ctrl+shift+y # Sticker (Red X)
+      - move: { to: [770, 233], dur: 0.6 }
+      - at: 13.2
+      - click: null
+      - wait: 0.3
+      - move: { to: [942, 388], dur: 0.6 }
+      - at: 16.1
+      - key: escape # disarm: the toolbar goes, the marks stay
+      - wait: 0.8
+    use: [0, 15.84]
+
+  - name: hold
+    # The marks on screen, nothing moving, before the loop. No pointer, as in 1.0.
+    cursor: false
+    steps:
+      - wait: 12.6
+    use: [0, 12.21]
