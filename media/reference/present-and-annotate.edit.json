@@ -1,0 +1,259 @@
+{
+ "from": "~/Reframed/2.frm",
+ "fps": 33,
+ "size": [
+  5880,
+  3824
+ ],
+ "duration": 25.9767,
+ "cursor": {
+  "show": true,
+  "size": 88,
+  "show_clicks": true,
+  "click_size": 180,
+  "click_color": [
+   0,
+   0,
+   0
+  ]
+ },
+ "zoom": {
+  "follow_default": true,
+  "keyframes": [
+   {
+    "t": 3.2035,
+    "level": 1,
+    "cx": 0,
+    "cy": 0,
+    "follow": false
+   },
+   {
+    "t": 3.2045,
+    "level": 2,
+    "cx": 0,
+    "cy": 0,
+    "follow": false
+   },
+   {
+    "t": 5.5449,
+    "level": 2,
+    "cx": 0,
+    "cy": 0,
+    "follow": false
+   },
+   {
+    "t": 5.5459,
+    "level": 1,
+    "cx": 0,
+    "cy": 0,
+    "follow": false
+   },
+   {
+    "t": 5.5459,
+    "level": 1,
+    "cx": 0.4831,
+    "cy": 0.7673,
+    "follow": false
+   },
+   {
+    "t": 5.5469,
+    "level": 2,
+    "cx": 0.4831,
+    "cy": 0.7673,
+    "follow": false
+   },
+   {
+    "t": 7.2276,
+    "level": 2,
+    "cx": 0.4831,
+    "cy": 0.7673,
+    "follow": false
+   },
+   {
+    "t": 7.7276,
+    "level": 1,
+    "cx": 0.3625,
+    "cy": 0.3329,
+    "follow": false
+   },
+   {
+    "t": 9.1401,
+    "level": 1,
+    "cx": 0.4831,
+    "cy": 0.7673,
+    "follow": false
+   },
+   {
+    "t": 9.1411,
+    "level": 3.4000000000000004,
+    "cx": 0.8632,
+    "cy": 0.3156,
+    "follow": false
+   },
+   {
+    "t": 11.9745,
+    "level": 3.4000000000000004,
+    "cx": 0.8632,
+    "cy": 0.3156,
+    "follow": false
+   },
+   {
+    "t": 12.0245,
+    "level": 1,
+    "cx": 0.8632,
+    "cy": 0.3156,
+    "follow": false
+   },
+   {
+    "t": 12.5933,
+    "level": 1,
+    "cx": 0.6819,
+    "cy": 0.4464,
+    "follow": false
+   },
+   {
+    "t": 13.0933,
+    "level": 2,
+    "cx": 0.6819,
+    "cy": 0.4464,
+    "follow": false
+   },
+   {
+    "t": 15.232,
+    "level": 2,
+    "cx": 0.6819,
+    "cy": 0.4464,
+    "follow": false
+   },
+   {
+    "t": 15.233,
+    "level": 1,
+    "cx": 0.6819,
+    "cy": 0.4464,
+    "follow": false
+   },
+   {
+    "t": 18.6861,
+    "level": 1,
+    "cx": 0.6554,
+    "cy": 0.6637,
+    "follow": false
+   },
+   {
+    "t": 19.1861,
+    "level": 2,
+    "cx": 0.6554,
+    "cy": 0.6637,
+    "follow": false
+   },
+   {
+    "t": 20.8735,
+    "level": 2,
+    "cx": 0.6554,
+    "cy": 0.6637,
+    "follow": false
+   },
+   {
+    "t": 20.8745,
+    "level": 1,
+    "cx": 0.6554,
+    "cy": 0.6637,
+    "follow": false
+   },
+   {
+    "t": 20.8745,
+    "level": 1,
+    "cx": 0,
+    "cy": 0,
+    "follow": false
+   },
+   {
+    "t": 20.8755,
+    "level": 1.6,
+    "cx": 0,
+    "cy": 0,
+    "follow": false
+   },
+   {
+    "t": 28.4547,
+    "level": 1.6,
+    "cx": 0,
+    "cy": 0,
+    "follow": false
+   },
+   {
+    "t": 28.4557,
+    "level": 1,
+    "cx": 0,
+    "cy": 0,
+    "follow": false
+   }
+  ]
+ },
+ "clips": [
+  {
+   "name": "2-3",
+   "src": "~/Reframed/2.frm/video-6.mp4",
+   "pointer": "~/Reframed/2.frm/cursor-video-6.json",
+   "start": 0,
+   "end": 3.2035,
+   "src_in": 7.7771
+  },
+  {
+   "name": "2-2",
+   "src": "~/Reframed/2.frm/video-3.mp4",
+   "pointer": "~/Reframed/2.frm/cursor-video-3.json",
+   "start": 3.2035,
+   "end": 5.5459,
+   "src_in": 161.8693
+  },
+  {
+   "name": "2-4",
+   "src": "~/Reframed/2.frm/video-5.mp4",
+   "pointer": "~/Reframed/2.frm/cursor-video-5.json",
+   "start": 5.5459,
+   "end": 9.1401,
+   "src_in": 124.7765
+  },
+  {
+   "name": "2-1",
+   "src": "~/Reframed/2.frm/video-2.mp4",
+   "pointer": "~/Reframed/2.frm/cursor-video-2.json",
+   "start": 9.1401,
+   "end": 12.0245,
+   "src_in": 9.8299
+  },
+  {
+   "name": "2-5",
+   "src": "~/Reframed/2.frm/video-7.mp4",
+   "pointer": "~/Reframed/2.frm/cursor-video-7.json",
+   "start": 12.0245,
+   "end": 15.233,
+   "src_in": 184.6758
+  },
+  {
+   "name": "2-6",
+   "src": "~/Reframed/2.frm/video-8.mp4",
+   "pointer": "~/Reframed/2.frm/cursor-video-8.json",
+   "start": 15.233,
+   "end": 17.435,
+   "src_in": 10.3574
+  },
+  {
+   "name": "2-7",
+   "src": "~/Reframed/2.frm/video-9.mp4",
+   "pointer": "~/Reframed/2.frm/cursor-video-9.json",
+   "start": 17.435,
+   "end": 20.8745,
+   "src_in": 83.8745
+  },
+  {
+   "name": "2-8",
+   "src": "~/Reframed/2.frm/video-10.mp4",
+   "pointer": "~/Reframed/2.frm/cursor-video-10.json",
+   "start": 20.8745,
+   "end": 25.9779,
+   "src_in": 52.3798
+  }
+ ]
+}

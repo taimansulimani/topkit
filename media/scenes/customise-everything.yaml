@@ -1,0 +1,52 @@
+# App Store screenshot 4 (a still, no video).
+#
+# Follows Tommy's 1.0 build (~/Projects/topkit feature videos/build_screenshot_4.py):
+# two captures of the Preferences window, General at the back bottom left and
+# Shortcuts in front up to the right, fanned over preview 1's first frame (black
+# desktop, the real menu bar). Settings as in his: Launch on Login and toasts on,
+# sounds off, Mono cyan annotations.
+
+id: customise-everything
+title: Customise everything
+caption: Global shortcuts for every tool. Tool sizes, colours, clipboard history, auto-paste and notifications.
+
+deliver:
+  screenshot: 4_customise-everything.png
+
+stage:
+  apps: []
+  # Before Topkit Dev launches: it turns Launch on Login on from this at launch.
+  defaults: { launchOnLogin: true, playNotificationSounds: false, showToastNotifications: true, brushColorMode: mono }
+
+stills:
+  - name: general
+    window: Preferences
+    steps:
+      - front: finder
+      - key: cmd+alt+w
+      - wait: 0.3
+      - key: cmd+alt+h
+      - wait: 0.8
+      - brush_colour: [0.45, 0.98, 0.99]
+      - click: menubar.Topkit
+      - wait: 0.8
+      - click: menu."Preferences..."
+      - wait: 1.5
+      - click: General
+      - wait: 0.8
+      - move: { to: [1300, 900], dur: 0.3 } # pointer out of the way
+      - wait: 0.3
+  - name: shortcuts
+    window: Preferences
+    steps:
+      - click: Shortcuts
+      - wait: 0.8
+      - move: { to: [1300, 900], dur: 0.3 }
+      - wait: 2.0 # the scroll bar macOS flashes on a new list fades out
+
+layout:
+  desktop: { from: copy-and-paste, frame: 0 }
+  back: general
+  front: shortcuts
+  width: 0.359 # of the screen, as in 1.0
+  fan: [0.573, 0.218] # front window's offset, in window widths and heights
