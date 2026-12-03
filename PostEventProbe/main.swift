@@ -15,5 +15,13 @@ import CoreGraphics
 // in a sandboxed app" pattern. (Consequently it can only be run by the app, never from Terminal,
 // because outside the app there is no sandbox to inherit.)
 //
-// Contract: no output, no UI, exit code is the answer — 0 = granted, 1 = denied.
-exit(CGPreflightPostEventAccess() ? 0 : 1)
+// Contract: no output, no UI, exit code is the answer — 0 = granted, 1 = denied,
+// 2 = not determined (never asked, or the user removed Topkit's row from the list in System
+// Settings). The app needs 2 apart from 1: only a not-determined state lets
+// CGRequestPostEventAccess() show the system dialog and add Topkit's row back.
+import IOKit.hid
+
+if CGPreflightPostEventAccess() {
+    exit(0)
+}
+exit(IOHIDCheckAccess(kIOHIDRequestTypePostEvent) == kIOHIDAccessTypeUnknown ? 2 : 1)
