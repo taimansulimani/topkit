@@ -53,7 +53,9 @@ Archive and upload a build to TestFlight (no submission)
 [bundle exec] fastlane mac upload_app_previews
 ```
 
-Upload App Preview videos to App Store Connect (max 3 per locale)
+Upload App Preview videos (fastlane/app-previews/<locale>/*.mp4, max 3) to the version being released
+
+Options: version:1.1 (default: MARKETING_VERSION), dry_run:true (read-only, prints the plan)
 
 ### mac upload_listing_copy
 
