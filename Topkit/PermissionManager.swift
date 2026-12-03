@@ -2,6 +2,7 @@ import Foundation
 import AppKit
 import AVFoundation
 import CoreGraphics
+import IOKit.hid
 import ScreenCaptureKit
 import Speech
 
@@ -168,7 +169,10 @@ final class PermissionManager {
             activationPolicyBeforePrompt = NSApp.activationPolicy()
             NSApp.setActivationPolicy(.regular)
         }
-        AppActivation.activateThen(present)
+        AppActivation.activateThen {
+            present()
+            AppActivation.focusSystemPermissionPrompt()
+        }
     }
 
     /// Revert the activation policy changed by `bringAppToForegroundForPrompt`.
@@ -181,10 +185,22 @@ final class PermissionManager {
 #if ALLOW_AUTOPASTE
     // MARK: - Post Event (Accessibility) Permission — auto-paste only
 
-    /// UserDefaults flag: have we ever asked the OS for PostEvent access? Once the user has made
-    /// a decision (granted or denied), `CGRequestPostEventAccess()` will NOT re-show the system
-    /// dialog — so on a re-toggle after that, we deep-link to System Settings instead.
-    private static let postEventEverRequestedKey = "postEventEverRequested"
+    /// Name of the System Settings pane that lists the PostEvent privilege. macOS 27 renamed
+    /// Privacy & Security ▸ Accessibility to "Device Control and Data Access" (same pane, same
+    /// `Privacy_Accessibility` deep link). Shown in the Auto Paste copy so it matches the screen.
+    static var postEventSettingsPaneName: String {
+        if #available(macOS 27, *) {
+            return "Device Control and Data Access"
+        }
+        return "Accessibility"
+    }
+
+    /// Live PostEvent permission state. `notDetermined` covers both "never asked" and "the user
+    /// removed Topkit's row with the minus button in System Settings": only in that state does
+    /// `CGRequestPostEventAccess()` show the system dialog and add the row.
+    enum PostEventAccess: Equatable {
+        case granted, denied, notDetermined
+    }
 
     /// In-process preflight. RELIABLE ONLY AS A POSITIVE: a `true` means access is granted, but a
     /// `false` is frequently stale (it sticks for the rest of the session after a grant, and can
@@ -203,17 +219,23 @@ final class PermissionManager {
     /// Completion is always called on the main thread. Cheap (~tens of ms), runs off the main
     /// thread; safe to call on a timer and on app activation.
     func probePostEventAccessLive(completion: @escaping (Bool) -> Void) {
+        probePostEventAccessState { completion($0 == .granted) }
+    }
+
+    /// Same live probe as `probePostEventAccessLive`, keeping "not determined" apart from
+    /// "denied" (helper exit codes 0 / 1 / 2). Completion is always called on the main thread.
+    func probePostEventAccessState(completion: @escaping (PostEventAccess) -> Void) {
         // Fast path: an in-process `true` is trustworthy (only `false` is unreliable), so we can
         // skip the spawn when we already know we're granted.
         if CGPreflightPostEventAccess() {
-            DispatchQueue.main.async { completion(true) }
+            DispatchQueue.main.async { completion(.granted) }
             return
         }
         guard let helperURL = Bundle.main.url(forAuxiliaryExecutable: "postevent-probe") else {
             // Helper missing (shouldn't happen in a shipped build) — fall back to the (less
             // reliable) in-process read rather than spawning the main app binary, which would
             // trap under the sandbox.
-            DispatchQueue.main.async { completion(CGPreflightPostEventAccess()) }
+            DispatchQueue.main.async { completion(Self.inProcessPostEventAccess()) }
             return
         }
         DispatchQueue.global(qos: .utility).async {
@@ -221,45 +243,51 @@ final class PermissionManager {
             proc.executableURL = helperURL
             proc.standardOutput = FileHandle.nullDevice
             proc.standardError = FileHandle.nullDevice
-            var granted = false
+            let access: PostEventAccess
             do {
                 try proc.run()
                 proc.waitUntilExit()
-                granted = (proc.terminationStatus == 0)
+                switch proc.terminationStatus {
+                case 0: access = .granted
+                case 2: access = .notDetermined
+                default: access = .denied
+                }
             } catch {
-                granted = CGPreflightPostEventAccess()
+                access = Self.inProcessPostEventAccess()
             }
-            DispatchQueue.main.async { completion(granted) }
+            DispatchQueue.main.async { completion(access) }
         }
     }
 
-    /// Request PostEvent (Accessibility) access for auto-paste, called when the user turns the
-    /// toggle on. Uses a LIVE probe to decide what to do, so it behaves correctly even when the
-    /// in-process preflight cache is stale:
-    ///   - already granted  → no-op (the banner monitor will show green);
-    ///   - first ask ever    → show the native TCC dialog (its own button hands off to Settings);
-    ///   - decided before    → the OS won't re-show the dialog, so deep-link to the Accessibility
-    ///                          pane in System Settings.
+    private static func inProcessPostEventAccess() -> PostEventAccess {
+        if CGPreflightPostEventAccess() { return .granted }
+        return IOHIDCheckAccess(kIOHIDRequestTypePostEvent) == kIOHIDAccessTypeUnknown ? .notDetermined : .denied
+    }
+
+    /// Request PostEvent access for auto-paste, called when the user turns the toggle on. Uses a
+    /// LIVE probe to decide what to do, so it behaves correctly even when the in-process preflight
+    /// cache is stale:
+    ///   - granted        → no-op (the banner monitor will show green);
+    ///   - not determined → show the native TCC dialog, which also adds Topkit's row to the list.
+    ///                      This covers the first ask AND a row the user removed in Settings;
+    ///   - denied         → the OS won't re-show the dialog, so deep-link to the pane in Settings,
+    ///                      where Topkit's row is already listed (switched off).
     /// Never flips the toggle off itself — the banner monitor owns revoke detection.
     func requestPostEventAccess() {
-        probePostEventAccessLive { [weak self] granted in
-            guard let self = self, !granted else { return }
+        probePostEventAccessState { [weak self] access in
+            guard let self = self, access != .granted else { return }
 
-            let everRequested = UserDefaults.standard.bool(forKey: Self.postEventEverRequestedKey)
-            self.log("🔑 Requesting PostEvent (Accessibility) permission (everRequested=\(everRequested))")
+            self.log("🔑 Requesting PostEvent permission (state=\(access))")
             self.bringAppToForegroundForPrompt { [weak self] in
                 guard let self = self else { return }
-                if !everRequested {
-                    UserDefaults.standard.set(true, forKey: Self.postEventEverRequestedKey)
-                    // First ask: this shows the native dialog when the decision is still undetermined.
-                    // Don't also open System Settings — that stacks a second window on the dialog.
+                if access == .notDetermined {
+                    // Shows the native dialog. Don't also open System Settings — that stacks a
+                    // second window on the dialog; the dialog's own button hands off to Settings.
                     if CGRequestPostEventAccess() {
                         self.restoreActivationPolicyAfterPrompt()
                         return
                     }
                 } else {
-                    // A decision already exists (typically a prior grant that was later revoked), so
-                    // the OS won't re-show its dialog. Send the user straight to the right pane.
                     self.openAccessibilitySettings()
                 }
 
@@ -271,8 +299,8 @@ final class PermissionManager {
         }
     }
 
-    /// Open System Settings directly at Privacy & Security ▸ Accessibility (where the PostEvent
-    /// privilege is surfaced).
+    /// Open System Settings directly at Privacy & Security ▸ Accessibility (macOS 27: Device
+    /// Control and Data Access), where the PostEvent privilege is listed.
     func openAccessibilitySettings() {
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
             NSWorkspace.shared.open(url)
