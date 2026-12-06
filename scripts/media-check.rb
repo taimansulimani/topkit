@@ -17,8 +17,10 @@
 #   scripts/media-check.rb --findings-json out.json --comment-md out.md
 
 require 'json'
+require 'net/http'
 require 'open3'
 require 'optparse'
+require 'uri'
 require 'yaml'
 
 REPO_ROOT = File.expand_path('..', __dir__)
@@ -89,9 +91,91 @@ def comment_markdown(report)
   lines.join("\n") + "\n"
 end
 
+def github_api(method, path, token, body = nil)
+  uri = URI("https://api.github.com#{path}")
+  http = Net::HTTP.new(uri.host, uri.port)
+  http.use_ssl = true
+  request = case method
+            when :get then Net::HTTP::Get.new(uri)
+            when :post then Net::HTTP::Post.new(uri)
+            when :patch then Net::HTTP::Patch.new(uri)
+            when :delete then Net::HTTP::Delete.new(uri)
+            else
+              raise "unsupported method #{method}"
+            end
+  request['Authorization'] = "Bearer #{token}"
+  request['Accept'] = 'application/vnd.github+json'
+  request['X-GitHub-Api-Version'] = '2022-11-28'
+  request['User-Agent'] = 'topkit-media-check'
+  request['Content-Type'] = 'application/json' if body
+  request.body = JSON.generate(body) if body
+  response = http.request(request)
+  parsed = response.body.to_s.empty? ? nil : JSON.parse(response.body)
+  [response.code.to_i, parsed]
+rescue StandardError => e
+  [0, { 'message' => e.message }]
+end
+
+# Sticky PR comment so merge agents see stale media without opening CI logs.
+# Runs only in GitHub Actions on pull_request when GITHUB_TOKEN can write comments.
+def sync_github_pr_comment(report)
+  return unless ENV['GITHUB_ACTIONS'] == 'true'
+  return unless ENV['GITHUB_EVENT_NAME'] == 'pull_request'
+
+  token = ENV['GITHUB_TOKEN'].to_s
+  repo = ENV['GITHUB_REPOSITORY'].to_s
+  event_path = ENV['GITHUB_EVENT_PATH'].to_s
+  return if token.empty? || repo.empty? || event_path.empty? || !File.exist?(event_path)
+
+  event = JSON.parse(File.read(event_path))
+  number = event.dig('pull_request', 'number') || event['number']
+  return unless number
+
+  code, comments = github_api(:get, "/repos/#{repo}/issues/#{number}/comments?per_page=100", token)
+  unless code == 200 && comments.is_a?(Array)
+    warn "Media check: could not list PR comments (HTTP #{code}): #{comments.is_a?(Hash) ? comments['message'] : comments}"
+    return
+  end
+
+  existing = comments.find { |c| c['body'].to_s.include?(COMMENT_MARKER) }
+  body = comment_markdown(report)
+
+  if report['stale']
+    if existing
+      code, _ = github_api(:patch, "/repos/#{repo}/issues/comments/#{existing['id']}", token, { body: body })
+      warn "Media check: could not update sticky PR comment (HTTP #{code})" unless code == 200
+    else
+      code, _ = github_api(:post, "/repos/#{repo}/issues/#{number}/comments", token, { body: body })
+      warn "Media check: could not post sticky PR comment (HTTP #{code})" unless [200, 201].include?(code)
+    end
+  elsif existing
+    code, _ = github_api(:delete, "/repos/#{repo}/issues/comments/#{existing['id']}", token)
+    warn "Media check: could not delete sticky PR comment (HTTP #{code})" unless [200, 204].include?(code)
+  end
+end
+
+def emit_actions_annotation(report)
+  return unless ENV['GITHUB_ACTIONS'] == 'true'
+
+  if report['stale']
+    ids = report['assets'].map { |a| a['id'] }.join(', ')
+    msg = "#{report['stale_count']} of #{report['total']} media assets may be out of date (#{ids}). " \
+          'See the sticky PR comment / job summary. Note only — does not block merge.'
+    puts "::warning title=Media check::#{msg}"
+  else
+    puts "::notice title=Media check::All #{report['total']} media assets match #{report['ref']}."
+  end
+end
+
+def finish(report, options)
+  write_outputs(report, options)
+  emit_actions_annotation(report)
+  sync_github_pr_comment(report)
+end
+
 def note_and_exit(message, options, report)
   puts "Media check: #{message}"
-  write_outputs(report, options)
+  finish(report, options)
   exit 0
 end
 
@@ -212,20 +296,20 @@ report = {
   'ref' => head_label,
   'assets' => findings
 }
-write_outputs(report, options)
 
 if findings.empty?
   puts "Media check: all #{total} assets match #{head_label}."
-  exit 0
+else
+  puts "Media check: #{findings.size} of #{total} assets may be out of date against #{head_label}."
+  puts '(A note, not a failure. Text gone = something on screen was renamed or removed;'
+  puts ' source changed = look at the commits and decide. List: media/manifest.yaml)'
+  findings.each do |asset|
+    puts
+    puts asset['id']
+    puts "  used in: #{asset['used_in'].join('; ')}" unless asset['used_in'].empty?
+    asset['reasons'].each { |r| puts "  - #{r}" }
+  end
 end
 
-puts "Media check: #{findings.size} of #{total} assets may be out of date against #{head_label}."
-puts '(A note, not a failure. Text gone = something on screen was renamed or removed;'
-puts ' source changed = look at the commits and decide. List: media/manifest.yaml)'
-findings.each do |asset|
-  puts
-  puts asset['id']
-  puts "  used in: #{asset['used_in'].join('; ')}" unless asset['used_in'].empty?
-  asset['reasons'].each { |r| puts "  - #{r}" }
-end
+finish(report, options)
 exit 0

@@ -98,17 +98,28 @@ assert "<!-- topkit-media-check -->" in md
 print("   empty manifest: clean comment OK")
 PY
 
-echo "4) ci.yml wires sticky PR comment, non-blocking"
+echo "4) Actions annotation + sticky-comment helpers exist"
 python3 - <<'PY'
 from pathlib import Path
-ci = Path(".github/workflows/ci.yml").read_text()
-assert "pull-requests: write" in ci
-assert "Sticky PR comment for merge agents" in ci
-assert "actions/github-script@v7" in ci
-assert "media-check-comment.md" in ci
-assert "media-check.json" in ci
-assert "continue-on-error: true" in ci
-print("   ci.yml: sticky comment wiring OK")
+src = Path("scripts/media-check.rb").read_text()
+assert "sync_github_pr_comment" in src
+assert "emit_actions_annotation" in src
+assert "::warning title=Media check::" in src
+assert "COMMENT_MARKER" in src
+assert "does not block merge" in src
+print("   media-check.rb: Actions sticky comment + warning OK")
+PY
+
+echo "5) GITHUB_ACTIONS warning line is emitted when stale"
+GITHUB_ACTIONS=true ruby scripts/media-check.rb --ref HEAD --manifest "$FAKE_MANIFEST" \
+  >"$TMP/actions.txt"
+python3 - <<'PY' "$TMP/actions.txt"
+from pathlib import Path
+import sys
+text = Path(sys.argv[1]).read_text()
+assert "::warning title=Media check::" in text
+assert "does not block merge" in text
+print("   Actions warning annotation OK")
 PY
 
 echo "OK: media-check comment outputs look right."
