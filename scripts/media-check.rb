@@ -14,6 +14,7 @@
 #   scripts/media-check.rb                 # check the working tree
 #   scripts/media-check.rb --ref origin/main
 #   scripts/media-check.rb --manifest path/to/manifest.yaml
+#   scripts/media-check.rb --findings-json out.json --comment-md out.md
 
 require 'json'
 require 'open3'
@@ -23,12 +24,20 @@ require 'yaml'
 REPO_ROOT = File.expand_path('..', __dir__)
 SOURCE_DIR = 'Topkit'
 STRINGS_FILE = 'Topkit/Localizable.xcstrings'
+COMMENT_MARKER = '<!-- topkit-media-check -->'
 
-options = { manifest: File.join(REPO_ROOT, 'media/manifest.yaml'), ref: nil }
+options = {
+  manifest: File.join(REPO_ROOT, 'media/manifest.yaml'),
+  ref: nil,
+  findings_json: nil,
+  comment_md: nil
+}
 OptionParser.new do |o|
-  o.banner = 'Usage: scripts/media-check.rb [--ref REF] [--manifest FILE]'
+  o.banner = 'Usage: scripts/media-check.rb [--ref REF] [--manifest FILE] [--findings-json FILE] [--comment-md FILE]'
   o.on('--ref REF', 'Check the code at REF instead of the working tree') { |v| options[:ref] = v }
   o.on('--manifest FILE', 'Manifest to read') { |v| options[:manifest] = v }
+  o.on('--findings-json FILE', 'Write machine-readable findings to FILE') { |v| options[:findings_json] = v }
+  o.on('--comment-md FILE', 'Write the sticky PR comment body to FILE') { |v| options[:comment_md] = v }
 end.parse!
 
 def git(*args)
@@ -36,20 +45,79 @@ def git(*args)
   [out, status.success?]
 end
 
-def note_and_exit(message)
+def write_outputs(report, options)
+  if options[:findings_json]
+    File.write(options[:findings_json], JSON.pretty_generate(report) + "\n")
+  end
+  return unless options[:comment_md]
+
+  File.write(options[:comment_md], comment_markdown(report))
+end
+
+def comment_markdown(report)
+  lines = [COMMENT_MARKER, '']
+  if report['stale']
+    lines << '**Media check** — note only, does not block merge.'
+    lines << ''
+    lines << "#{report['stale_count']} of #{report['total']} assets may be out of date" \
+             " against `#{report['ref']}`."
+    lines << ''
+    lines << 'A merge agent should treat these as **Required** before a store release' \
+             ' (or remake them in this PR if the change is meant to show on screen).'
+    lines << ''
+    report['assets'].each do |asset|
+      lines << "### `#{asset['id']}`"
+      unless asset['used_in'].empty?
+        lines << "Used in: #{asset['used_in'].join('; ')}"
+      end
+      asset['reasons'].each do |reason|
+        first, *rest = reason.split("\n")
+        lines << "- #{first.to_s.strip}"
+        rest.each do |line|
+          stripped = line.strip
+          lines << "  - #{stripped}" unless stripped.empty?
+        end
+      end
+      lines << ''
+    end
+    lines << 'Remake: `media/build.rb <id> --capture --install` (see `media/stage/README.md`).'
+    lines << 'List: `media/manifest.yaml`. Re-run: `scripts/media-check.rb`.'
+  else
+    lines << '**Media check** — all assets match'\
+             " `#{report['ref']}` (#{report['total']} checked). Note only; does not block merge."
+  end
+  lines.join("\n") + "\n"
+end
+
+def note_and_exit(message, options, report)
   puts "Media check: #{message}"
+  write_outputs(report, options)
   exit 0
+end
+
+empty_report = lambda do |ref_label, total = 0|
+  {
+    'stale' => false,
+    'stale_count' => 0,
+    'total' => total,
+    'ref' => ref_label,
+    'assets' => []
+  }
 end
 
 begin
   manifest = YAML.safe_load(File.read(options[:manifest]))
 rescue StandardError => e
-  note_and_exit("could not read #{options[:manifest]}: #{e.message}")
+  note_and_exit(
+    "could not read #{options[:manifest]}: #{e.message}",
+    options,
+    empty_report.call(options[:ref] || 'the working tree')
+  )
 end
 
 ref = options[:ref]
 if ref && !git('rev-parse', '--verify', '--quiet', "#{ref}^{commit}")[1]
-  note_and_exit("#{ref} is not a commit in this clone")
+  note_and_exit("#{ref} is not a commit in this clone", options, empty_report.call(ref))
 end
 head_label = ref || 'the working tree'
 
@@ -129,10 +197,23 @@ findings = []
   next if reasons.empty?
 
   used = (asset['files'] || []).map { |f| f['used_in'] }.compact
-  findings << [asset['id'], used, reasons]
+  findings << {
+    'id' => asset['id'],
+    'used_in' => used,
+    'reasons' => reasons
+  }
 end
 
 total = (manifest['assets'] || []).size
+report = {
+  'stale' => !findings.empty?,
+  'stale_count' => findings.size,
+  'total' => total,
+  'ref' => head_label,
+  'assets' => findings
+}
+write_outputs(report, options)
+
 if findings.empty?
   puts "Media check: all #{total} assets match #{head_label}."
   exit 0
@@ -141,10 +222,10 @@ end
 puts "Media check: #{findings.size} of #{total} assets may be out of date against #{head_label}."
 puts '(A note, not a failure. Text gone = something on screen was renamed or removed;'
 puts ' source changed = look at the commits and decide. List: media/manifest.yaml)'
-findings.each do |id, used, reasons|
+findings.each do |asset|
   puts
-  puts id
-  puts "  used in: #{used.join('; ')}" unless used.empty?
-  reasons.each { |r| puts "  - #{r}" }
+  puts asset['id']
+  puts "  used in: #{asset['used_in'].join('; ')}" unless asset['used_in'].empty?
+  asset['reasons'].each { |r| puts "  - #{r}" }
 end
 exit 0
