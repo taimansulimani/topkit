@@ -38,5 +38,9 @@ echo "3) media check (note only, never fails)"
 ruby "$REPO_ROOT/scripts/media-check.rb" || true
 
 echo ""
+echo "4) media-check sticky PR comment smoke test"
+bash "$REPO_ROOT/scripts/test-media-check-comment.sh"
+
+echo ""
 echo "✅ All local test gates passed."
 
